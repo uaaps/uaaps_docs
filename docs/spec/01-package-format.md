@@ -24,11 +24,9 @@ package-name/
 │       ├── agent.yaml            # Agent definition (name, skills, tools, params)
 │       └── system-prompt.md      # Agent system prompt
 ├── rules/                        # Project rules / instructions (optional)
-│   ├── rule-name/
-│   │   └── RULE.md
-│   └── group-name/               # Recursive grouping (optional, arbitrary depth)
-│       └── rule-name/
-│           └── RULE.md
+│   ├── python-standards.rule.md
+│   └── group-name/
+│       └── api-conventions.rule.md
 ├── hooks/                        # Lifecycle hooks (optional)
 │   ├── hooks.json                #   Hook definitions
 │   ├── scripts/                  #   Shell scripts referenced by hooks
@@ -49,6 +47,8 @@ package-name/
 ├── CHANGELOG.md                  # Version history
 └── LICENSE                       # License file
 ```
+
+Authors and packers MUST use the same package-relative rule directory (`rules/` unless overridden by the manifest's `rules` field). The canonical `.aam` archive MUST preserve selected UARS sources and their relative paths (§7, §12). Compiled platform files MUST NOT replace these sources.
 
 ### Tests vs Evals
 

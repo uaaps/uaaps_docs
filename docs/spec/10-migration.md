@@ -19,7 +19,7 @@ CLAUDE.md                     →  AGENTS.md (rename)
 .cursor-plugin/plugin.json    →  package.agent.json
 skills/*/SKILL.md             →  skills/*/SKILL.md (unchanged)
 .cursor/prompts/*.md          →  commands/*.md (add name field to frontmatter)
-rules/*.mdc                   →  rules/*/RULE.md (restructure frontmatter)
+rules/*.mdc                   →  rules/*.rule.md (restructure frontmatter)
 mcp.json                      →  mcp/servers.json (restructure)
 .cursor/hooks.json            →  hooks/hooks.json (rename events)
 AGENTS.md                     →  AGENTS.md (unchanged)
@@ -29,35 +29,34 @@ AGENTS.md                     →  AGENTS.md (unchanged)
 
 ```
 .github/copilot-instructions.md    →  AGENTS.md (rename + restructure)
-.github/instructions/*.instructions.md  →  rules/*/RULE.md (applyTo → globs)
+.github/instructions/*.instructions.md  →  rules/*.rule.md (applyTo → apply.globs)
 .github/agents/*.agent.md          →  agents/*.md (remove .agent suffix)
 AGENTS.md                          →  AGENTS.md (unchanged)
 ```
 
-#### `.instructions.md` to `RULE.md` Frontmatter Mapping
+#### Importing Copilot and Cursor rules
+
+Importers MUST write UARS sources to the configured rule directory (§7). For example, Copilot `applyTo: "src/**/*.ts"` maps to the following frontmatter in `rules/typescript-standards.rule.md`:
 
 ```yaml
-# Copilot (.instructions.md)        # Universal (RULE.md)
----                                  ---
-applyTo: "src/**/*.ts"              globs: "src/**/*.ts"
----                                  alwaysApply: false
-                                     description: "TypeScript standards"
-                                     ---
+name: typescript-standards
+description: TypeScript standards
+apply:
+  mode: files
+  globs: "src/**/*.ts"
 ```
 
-### From `.mdc` Rule → `RULE.md`
+For a Cursor `.mdc` file with `alwaysApply: false`, `description: React standards`, and `globs: "src/**/*.tsx"`, the corresponding `rules/react-standards.rule.md` frontmatter is:
 
 ```yaml
-# .mdc (Cursor native)                    # RULE.md (Universal)
----                                        ---
-description: React standards               description: React standards
-globs: src/**/*.tsx                        globs: src/**/*.tsx
-alwaysApply: false                         alwaysApply: false
----                                        ---
-# Content...                               # Content...
+name: react-standards
+description: React standards
+apply:
+  mode: files
+  globs: "src/**/*.tsx"
 ```
 
-The formats are functionally identical. Only the file extension changes.
+In both cases, the importer MUST preserve the Markdown body after the frontmatter.
 
 ---
 

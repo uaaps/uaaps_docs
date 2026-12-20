@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://uaaps.github.io/uaaps_docs/schemas/rule-frontmatter.schema.json",
   "title": "UAAPS Rule Frontmatter (UARS)",
-  "description": "Schema for the YAML frontmatter block in .aam/rules/<name>.rule.md files (Universal Agent Rule Specification v1.3).",
+  "description": "Schema for the YAML frontmatter block in *.rule.md files (Universal Agent Rule Specification v1.3).",
   "type": "object",
   "required": ["name", "description", "apply"],
   "additionalProperties": false,
