@@ -7,10 +7,14 @@
 
 ### Overview
 
+Package tools MUST resolve the manifest's `rules` path relative to the package root, defaulting to `rules/`. All package examples below use this default. Importers MUST write UARS files there. Installers MUST discover `*.rule.md` files recursively in that directory, including files directly at its root. They MUST NOT search additional directories or treat generated platform files as UARS input. An absent default directory means the package supplies no rules.
+
+Installers MUST apply the discovered rules directly or compile them for the target platform. Platform-specific output belongs in the target workspace or a target bundle (§11).
+
 A Universal Rule is a single source of truth for coding conventions, project standards, and agent behaviors. A compiler/converter reads UARS files and emits the correct format for each target platform.
 
 ```
-.aam/rules/
+rules/
   ├── python-standards.rule.md
   ├── api-conventions.rule.md
   ├── service-patterns.rule.md
@@ -203,7 +207,7 @@ paths:
 
 ### Compiler Behavior
 
-A UARS compiler (`aam compile` or equivalent) reads `.aam/rules/*.rule.md` files and writes platform-specific outputs.
+A UARS compiler (`aam compile` or equivalent) reads `rules/**/*.rule.md` files and writes platform-specific outputs.
 
 #### Output path conventions
 
@@ -256,20 +260,20 @@ AGENTS.md has no native concept of glob-scoped rules — it applies to all files
 
 ### Converter Specification
 
-This section is the normative specification for the UARS converter — the component that transforms `.aam/rules/*.rule.md` source files into platform-specific instruction artifacts (and back).
+This section is the normative specification for the UARS converter — the component that transforms `rules/**/*.rule.md` source files into platform-specific instruction artifacts (and back).
 
 The converter exposes **two distinct command namespaces** for two different use cases:
 
 | Use case | Command namespace | When to use |
 |---|---|---|
-| **Package authoring** | `aam pkg rules *` | You are building or maintaining a UAAPS package and want rules to be a first-class part of it, stored in `.aam/rules/` and compiled into the package's distributed artifacts |
+| **Package authoring** | `aam pkg rules *` | You are building or maintaining a UAAPS package and want rules to be a first-class part of it, stored in `rules/` and distributed as UARS sources |
 | **Standalone conversion** | `aam convert rules *` | You want to translate existing platform-native rules directly from one format to another without creating or managing a UAAPS package |
 
 ---
 
 ### Use Case 1 — Package Rules (`aam pkg rules`)
 
-Use these commands when rules live inside a UAAPS package (`.aam/rules/`). This is the full authoring workflow: import → edit → compile → distribute as part of the package.
+Use these commands when rules live inside a UAAPS package (`rules/`). This is the full authoring workflow: import → edit → pack → install → compile for the target.
 
 #### CLI Command Group
 
@@ -285,7 +289,7 @@ aam pkg rules list
 
 #### `aam pkg rules compile`
 
-Reads all `.aam/rules/*.rule.md` files and writes platform-specific outputs to their canonical paths.
+Reads all `rules/**/*.rule.md` files and writes platform-specific outputs to their canonical paths.
 
 ##### Flags
 
@@ -293,18 +297,18 @@ Reads all `.aam/rules/*.rule.md` files and writes platform-specific outputs to t
 |------|------|---------|-------------|
 | `--target` | `string` | `all` | Platform(s) to emit: `copilot`, `cursor`, `claude`, `codex`, or `all` |
 | `--dry-run` | `bool` | `false` | Print what would be written without performing any file I/O |
-| `--watch` | `bool` | `false` | Re-compile on any change under `.aam/rules/` |
+| `--watch` | `bool` | `false` | Re-compile on any change under `rules/` |
 | `--force` | `bool` | `false` | Overwrite manually-edited output files (see §Conflict Detection) |
 | `--out` | `string` | workspace root | Root directory for all relative output paths |
 
-Source rules are always read from `.aam/rules/` relative to the package root.
+The compiler MUST use the same discovery procedure as the installer (§7, Overview).
 
 ##### Processing pipeline
 
 The compiler executes the following stages in order for each invocation:
 
 ```
-1. Discovery    — glob .aam/rules/**/*.rule.md
+1. Discovery    — glob rules/**/*.rule.md
 2. Parse        — YAML frontmatter + Markdown body per file
 3. Validate     — apply all validation rules (§Validation Rules); abort on error
 4. Filter       — skip rules where agents.<target>.enabled = false
@@ -438,7 +442,7 @@ Running `aam pkg rules compile` twice with no source changes MUST produce bit-id
 
 #### Watch Mode (`--watch`)
 
-In watch mode the compiler subscribes to filesystem events on `.aam/rules/`:
+In watch mode the compiler subscribes to filesystem events on `rules/`:
 
 1. On `add`, `change`, or `unlink` events, the full compile pipeline re-runs for all targets.
 2. After each run the compiler prints a summary line per target:
@@ -453,7 +457,7 @@ Incremental per-file re-compilation is not supported — each change triggers a 
 
 #### `aam pkg rules import`
 
-Reads platform-native instruction files and writes UARS `.rule.md` files into the package at `.aam/rules/`.
+Reads platform-native instruction files and writes UARS `.rule.md` files into the package at `rules/`.
 
 ##### Flags
 
@@ -477,7 +481,7 @@ Reads platform-native instruction files and writes UARS `.rule.md` files into th
 
 For `copilot`, `cursor`, and `claude`, existing frontmatter fields map back to UARS fields using the inverse of the per-platform transformation tables above. Unrecognized frontmatter fields are preserved verbatim under `agents.<platform>.*` to ensure round-trip fidelity.
 
-If `--overwrite` is not set and a `.rule.md` file with the same `name` already exists in `.aam/rules/`, the importer skips that rule and emits a warning. With `--overwrite`, the existing file is replaced.
+If `--overwrite` is not set and a `.rule.md` file with the same `name` already exists in `rules/`, the importer skips that rule and emits a warning. With `--overwrite`, the existing file is replaced.
 
 ---
 
@@ -533,7 +537,7 @@ aam pkg rules list
 
 ### Use Case 2 — Standalone Converter (`aam convert rules`)
 
-Use these commands when you want to translate rules directly between platforms **without managing a UAAPS package**. No `.aam/rules/` directory is created or required — the converter reads from the source platform's native paths and writes directly to the target platform's native paths in one operation.
+Use these commands when you want to translate rules directly between platforms **without managing a UAAPS package**. No `rules/` directory is created or required — the converter reads from the source platform's native paths and writes directly to the target platform's native paths in one operation.
 
 This is the right tool for:
 - Migrating an existing project from Cursor to GitHub Copilot (or any other pair)
@@ -637,7 +641,7 @@ aam convert rules diff -s cursor -t codex
 
 ### Import from AGENTS.md
 
-`aam import --from codex` (or `aam import --source <path>`) walks the project tree, discovers all `AGENTS.md` and `AGENTS.override.md` files, parses each one into discrete rules, and writes them as `.aam/rules/*.rule.md` files. The source directory is encoded in `apply.globs` so a subsequent `aam compile --target codex` reconstructs the same file tree.
+`aam import --from codex` (or `aam import --source <path>`) walks the project tree, discovers all `AGENTS.md` and `AGENTS.override.md` files, parses each one into discrete rules, and writes them as `rules/**/*.rule.md` files. The source directory is encoded in `apply.globs` so a subsequent `aam compile --target codex` reconstructs the same file tree.
 
 #### Discovery walk
 
@@ -700,7 +704,7 @@ src/api/AGENTS.md
 
 Running `aam import --from codex` produces:
 
-**`.aam/rules/general-conventions.rule.md`**
+**`rules/general-conventions.rule.md`**
 ```yaml
 ---
 name: general-conventions
@@ -713,7 +717,7 @@ apply:
 - Keep functions under 40 lines.
 ```
 
-**`.aam/rules/working-agreements.rule.md`**
+**`rules/working-agreements.rule.md`**
 ```yaml
 ---
 name: working-agreements
@@ -725,7 +729,7 @@ apply:
 - Always run `npm test` after modifying JavaScript files.
 ```
 
-**`.aam/rules/api-development-rules.rule.md`**
+**`rules/api-development-rules.rule.md`**
 ```yaml
 ---
 name: api-development-rules
@@ -744,7 +748,7 @@ apply:
 
 ### Export: UARS → AGENTS.md Directory Tree
 
-`aam compile --target codex` reads all `.aam/rules/*.rule.md` files whose `agents.codex.enabled` is `true` (or unset) and reconstructs the `AGENTS.md` file tree. The placement authority chain is:
+`aam compile --target codex` reads all `rules/**/*.rule.md` files whose `agents.codex.enabled` is `true` (or unset) and reconstructs the `AGENTS.md` file tree. The placement authority chain is:
 
 ```
 apply.globs   (inferred: longest common directory prefix)
@@ -756,7 +760,7 @@ apply.globs   (inferred: longest common directory prefix)
 Rules are grouped by their resolved target directory. All rules sharing the same target are concatenated in alphabetical `name` order and written to a single `AGENTS.md`:
 
 ```
-.aam/rules/
+rules/
   general-conventions.rule.md   → scope: ""         ┐
   working-agreements.rule.md    → scope: ""         ├─ → AGENTS.md
   git-workflow.rule.md          → scope: ""         ┘
@@ -791,8 +795,8 @@ Rules with `agents.codex.override: true` are written to `AGENTS.override.md` in 
 #### Import → compile workflow
 
 ```
-aam import --from codex          # existing AGENTS.md files → .aam/rules/*.rule.md
-aam compile --target codex       # .aam/rules/*.rule.md → AGENTS.md file tree
+aam import --from codex          # existing AGENTS.md files → rules/**/*.rule.md
+aam compile --target codex       # rules/**/*.rule.md → AGENTS.md file tree
 ```
 
 The generated AGENTS.md tree mirrors the original structure because the importer sets `apply.globs` to `<source-dir>/**`, which the compiler uses to derive the same placement. Section order within a generated file follows alphabetical rule name order; manually adjust rule names to control ordering if needed.
@@ -813,7 +817,7 @@ AGENTS.md is an open standard originally introduced by OpenAI for Codex and adop
 
 ### Validation Rules
 
-A valid UARS file must satisfy:
+A valid UARS file MUST satisfy:
 
 1. `name` is present, non-empty, and matches `^[a-z0-9][a-z0-9-]*$`
 2. `description` is present and non-empty

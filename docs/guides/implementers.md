@@ -39,7 +39,7 @@ Implement this first. It enables your platform to consume skills from any UAAPS 
 |------|--------------|
 | 6 | Discover and invoke commands from `commands/` (markdown files with frontmatter). |
 | 7 | Discover and activate agents from `agents/` (`agent.yaml` + `system-prompt.md`). |
-| 8 | Discover and apply rules from `rules/` (glob-scoped `RULE.md` files). |
+| 8 | Discover and apply rules recursively from the configured directory (default `rules/`, UARS `*.rule.md` files). |
 | 9 | Load `hooks/hooks.json` and execute hook commands at lifecycle events your platform supports. |
 | 10 | Load `mcp/servers.json` and launch MCP servers. |
 | 11 | Resolve dependencies from `package.agent.lock` (at minimum, support `--frozen` locked installs). |
