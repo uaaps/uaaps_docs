@@ -71,5 +71,7 @@ nav:
     - Full Specification: spec/full.md
   - Guides:
     - Implementers Guide: guides/implementers.md
+  - RFCs:
+    - "RFC 0001: Package-level dependencies": rfcs/0001-package-level-dependencies.md
   - Schemas: schemas/README.md
   - Changelog: changelog.md
