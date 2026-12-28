@@ -7,6 +7,8 @@
 
 ---
 
+The **Universal Agent Rule Specification (UARS)** defines the portable rule format in §7. Implementations that support rules MUST interpret packaged `*.rule.md` files according to §7.
+
 ## Design Principles
 
 | Principle | Description |
@@ -61,7 +63,7 @@ Pre-1.0 versions (`0.x.y`) MAY include breaking changes in minor releases to all
 To enable graceful evolution of the specification across tool versions:
 
 1. **Manifest fields**: Consumers MUST ignore unrecognized top-level fields in `package.agent.json`. A tool implementing spec v0.5.0 MUST NOT reject a manifest solely because it contains fields introduced in v0.6.0.
-2. **Frontmatter fields**: Consumers MUST ignore unrecognized frontmatter keys in `SKILL.md`, `RULE.md`, `agent.yaml`, `system-prompt.md`, and command `.md` files.
+2. **Frontmatter fields**: Consumers MUST ignore unrecognized frontmatter keys in `SKILL.md`, `*.rule.md`, `agent.yaml`, `system-prompt.md`, and command `.md` files.
 3. **Hook events**: Consumers MUST ignore hook event names they do not support. Unknown events in `hooks.json` MUST NOT cause a parse error.
 4. **Vendor extensions**: Consumers MUST silently ignore unrecognized `x-*` keys (restated from §3 for emphasis).
 5. **Enum values**: When a field specifies an enumeration (e.g., `installMode` values), consumers MUST treat unrecognized enum values as a warning, not an error, unless the field is marked as **closed** (no future values will be added).
@@ -95,7 +97,7 @@ Full package consumption. A Level 2 platform can install, resolve dependencies, 
 | All Level 1 requirements | — |
 | Commands | Discover and invoke commands from `commands/` directory. |
 | Agents | Discover and activate agents from `agents/` directory (`agent.yaml` + `system-prompt.md`). |
-| Rules | Discover and apply rules from `rules/` directory (glob-scoped and `alwaysApply`). |
+| Rules | Discover and apply rules from the configured rule directory (default `rules/`) according to UARS `apply.mode` (§7). |
 | Hooks | Load `hooks/hooks.json` and execute hook commands at appropriate lifecycle events. |
 | MCP servers | Load `mcp/servers.json` and launch configured MCP servers. |
 | Dependency resolution | Resolve `dependencies`, `peerDependencies`, and `optionalDependencies` using the lock file. Support `aam install --frozen`. |

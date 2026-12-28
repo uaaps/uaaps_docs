@@ -39,3 +39,4 @@
 | **Threat Model** | A structured analysis of threat actors, attack surfaces, and mitigations for the UAAPS ecosystem. See §17.2. |
 | **ABNF** | Augmented Backus-Naur Form (RFC 5234) — formal grammar notation used to define UAAPS syntax. See §1. |
 | **SLSA** | Supply-chain Levels for Software Artifacts — a framework for graduated provenance requirements. See §14.5. |
+| **UARS** | Universal Agent Rule Specification (§7). Defines the YAML frontmatter, Markdown body, and platform mappings for portable UAAPS rules. |

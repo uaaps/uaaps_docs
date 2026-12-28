@@ -16,7 +16,7 @@ JSON Schema ([2020-12](https://json-schema.org/draft/2020-12/json-schema-core)) 
 | `agents/<name>/agent.yaml` | [`agent.schema.json`](agent.schema.json) | YAML | Agent definition |
 | `agents/<name>/system-prompt.md` *(frontmatter)* | [`system-prompt-frontmatter.schema.json`](system-prompt-frontmatter.schema.json) | YAML frontmatter | System-prompt metadata block |
 | `skills/<name>/SKILL.md` *(frontmatter)* | [`skill-frontmatter.schema.json`](skill-frontmatter.schema.json) | YAML frontmatter | Skill metadata block |
-| `rules/<name>/RULE.md` *(frontmatter)* | [`rule-frontmatter.schema.json`](rule-frontmatter.schema.json) | YAML frontmatter | Rule metadata block |
+| `rules/<name>.rule.md` *(frontmatter)* | [`rule-frontmatter.schema.json`](rule-frontmatter.schema.json) | YAML frontmatter | Rule metadata block |
 | `commands/<name>.md` *(frontmatter)* | [`command-frontmatter.schema.json`](command-frontmatter.schema.json) | YAML frontmatter | Command metadata block (including parameterized templates) |
 | `dist/<name>.bundle.aam` → `bundle.json` (internal) | [`bundle.schema.json`](bundle.schema.json) | JSON | Portable bundle manifest |
 
