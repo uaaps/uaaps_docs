@@ -25,7 +25,7 @@ system_prompt: system-prompt.md    # Path to the system prompt file
 # Skills this agent uses (resolved from package or dependencies)
 skills:
   - pdf-tools                      # from this package
-  - code-review                    # from dependency
+  - "@acme/code-review:lint-check" # from a declared dependency
 
 # Commands this agent references
 commands:
@@ -75,10 +75,23 @@ Provide severity ratings (Critical/High/Medium/Low) with remediation.
 | `description` | `string` | **Yes** | Role summary for automatic selection. |
 | `version` | `string` | No | SemVer version of this agent definition. |
 | `system_prompt` | `string` | **Yes** | Relative path to `system-prompt.md`. |
-| `skills` | `string[]` | No | Skills this agent activates. |
-| `commands` | `string[]` | No | Commands (including parameterized templates) this agent uses. |
+| `skills` | `string[]` | No | Artifact references (see below) to the skills this agent activates. |
+| `commands` | `string[]` | No | Artifact references (see below) to the commands, including parameterized templates, this agent uses. |
 | `tools` | `string[]` | No | Tool whitelist (platform-dependent). |
 | `parameters` | `map` | No | Behavioral parameters (temperature, style, etc.). |
+
+### Artifact References
+
+Entries in `skills` and `commands` MUST use one of these forms:
+
+| Form | Meaning |
+|------|---------|
+| `name` | An artifact in the same package. A same-package match always wins. When there is none, tools MAY resolve a unique artifact of that name among **direct** dependencies and MUST emit `UAAPS-W-REF-IMPLICIT`. |
+| `package:name` or `@scope/package:name` | The artifact `name` exported by the named package. The package MUST be declared in `dependencies`, `peerDependencies`, `optionalDependencies`, or the `dependencies` of an `extras` entry. |
+
+- Tools MUST resolve references after package resolution, against the resolved package set.
+- A qualified reference resolves to the declared dependency including its source (§13.1).
+- An agent that references an optional dependency or an extra MUST degrade gracefully when that package is absent.
 
 ### `system-prompt.md` Frontmatter Field Reference
 

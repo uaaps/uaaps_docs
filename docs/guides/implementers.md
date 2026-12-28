@@ -70,7 +70,7 @@ Your platform MUST declare its conformance level in two places:
 1. **`aam platform info` output** (or equivalent):
 ```
 UAAPS Conformance: Level 2 (Installer)
-Spec Version: 0.6.0
+Spec Version: 0.9.0
 Platform: my-agent-runtime v3.1.0
 ```
 
@@ -80,7 +80,7 @@ Platform: my-agent-runtime v3.1.0
   "platform": "my-agent-runtime",
   "platform_version": "3.1.0",
   "uaaps_conformance_level": 2,
-  "spec_version": "0.6.0",
+  "spec_version": "0.9.0",
   "supported_artifacts": ["skills", "commands", "agents", "rules", "hooks", "mcp"],
   "hook_events": ["pre-tool-use", "post-tool-use", "stop"],
   "permissions_enforcement": { "fs": true, "network": false, "shell": true },

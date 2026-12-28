@@ -12,10 +12,13 @@ The manifest is the **single required file**. It identifies the package and decl
 
   // === RECOMMENDED ===
   "description": "Brief description",          // Max 1024 chars
-  "author": "org-or-user",
+  "displayName": "My Package",                 // Human-readable name for presentation
+  "author": "org-or-user",                     // String, or { "name", "email", "url" }
   "license": "Apache-2.0",
   "repository": "https://github.com/org/repo",
   "homepage": "https://docs.example.com",      // Project homepage or docs URL
+  "privacyPolicyUrl": "https://example.com/privacy",   // Publisher's privacy policy
+  "termsOfServiceUrl": "https://example.com/terms",    // Publisher's terms of service
 
   // === OPTIONAL ===
   "category": "Developer Tools",               // Marketplace category
@@ -57,7 +60,11 @@ The manifest is the **single required file**. It identifies the package and decl
   // === DEPENDENCIES (optional) ===
   "dependencies": {                             // Other agent packages required
     "code-review": "^1.0.0",                   //   SemVer range
-    "testing-utils": ">=2.1.0 <3.0.0"
+    "testing-utils": ">=2.1.0 <3.0.0",
+    "pdf-tools": {                             //   Explicit source, see §13.1
+      "version": "^2.0.0",
+      "registry": "https://aamregistry.io"
+    }
   },
   "optionalDependencies": {                     // Nice-to-have, install doesn't fail
     "ai-image-gen": "^1.0.0"
@@ -179,6 +186,12 @@ The manifest is the **single required file**. It identifies the package and decl
   "rules": "./rules",                           // Default: ./rules
   "hooks": "./hooks/hooks.json",                // Default: ./hooks/hooks.json
   "mcp": "./mcp/servers.json",                  // Default: ./mcp/servers.json
+
+  // === COMPONENT REQUIREMENTS (optional) ===
+  // "required" stops the install on a platform without support. Default: hooks required, others optional. See §10.
+  "componentRequirements": {
+    "mcp": "required"
+  },
 
   // === DIST-TAGS (optional) ===
   // Publisher-managed version aliases. See §12.3 for full semantics.
@@ -303,6 +316,16 @@ The `files` field controls which paths are included when building a `.aam` archi
 - `aam pkg pack` MUST fail if the computed packlist excludes a file referenced by the manifest or by a declared artifact.
 - If `files` is omitted, tools MUST use the default inclusion algorithm defined in §12.1.
 
+### Component Requirements
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `componentRequirements` | `object` | No | Maps a component type to `required` or `optional`. Permitted keys: `skills`, `commands`, `agents`, `rules`, `hooks`, `mcp`. |
+
+- When `hooks` is absent from the map, its value is `required`. For every other type the default is `optional`.
+- A declaration for a component type that the package does not contain has no effect.
+- The effect at install time is defined in §10.
+
 ### Dependency Groups
 
 The `dependencyGroups` field defines named, non-runtime dependency sets for authoring and tooling workflows such as local development, documentation builds, and eval runs.
@@ -388,6 +411,6 @@ Vendor extensions allow platforms and tools to attach platform-specific metadata
 | `agents` | `agents` | N/A (uses rules/agents) |
 | `hooks` | `hooks` path | `.cursor/hooks.json` |
 | `mcp` | `mcpServers` | `mcp.json` |
-| `dependencies` | N/A (no native equivalent) | N/A (no native equivalent) |
-| `systemDependencies` | Skill `compatibility` field | N/A |
+| `dependencies` | `dependencies` (name and version range) | N/A (no native equivalent) |
+| `systemDependencies` | N/A | N/A |
 | `quality` | N/A | N/A |

@@ -11,6 +11,9 @@
 | **MCP Server** | An external tool server using the Model Context Protocol. |
 | **AGENTS.md** | Universal, freeform instruction file for any agent. |
 | **Progressive Disclosure** | Loading strategy: metadata → instructions → resources, on-demand. |
+| **Agent Plugin** | A package in the vendor-neutral Agent Plugins format, identified by `plugin.json`. UAAPS tools accept it unchanged (§10). |
+| **Component Requirement** | A mark that a component type is `required` or `optional` on the target platform. |
+| **Source** | The one registry a dependency is resolved from. |
 | **Dependency** | Another agent package required for this package to function. |
 | **Peer Dependency** | A package that must be provided by the host environment, not auto-installed. |
 | **Optional Dependency** | A package that enhances functionality but isn't required. |

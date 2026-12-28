@@ -33,7 +33,13 @@ registries:
       auth: token                          # see §12.6 for auth types
     - name: myorg-local
       url: file:///opt/aam-registry
+  scopes:
+    "@myorg": myorg-remote              # a scope maps to exactly one registry
 ```
+
+- `registries.default` MUST be a registry base URL or a `sources[].name`.
+- `registries.scopes` maps a scope to the `name` of one source. Tools MUST reject a configuration that maps one scope more than once or names an unknown source.
+- The mapping determines the source of a dependency (§13.1).
 
 > Other distribution channels (Git marketplace, npm bridge, direct install, project-bundled) are supported by the `aam` CLI — see `aam_cli_new.md`.
 
@@ -47,7 +53,7 @@ my-package-1.0.0.aam   # produced by: aam pkg pack
 
 **Archive constraints:**
 - Maximum size: **50 MB**
-- MUST contain `package.agent.json` at root
+- MUST contain `package.agent.json` at root, or `plugin.json` when the package is an Agent Plugin (§10)
 - No symlinks outside the package directory
 - No absolute paths
 - SHA-256 checksum stored in `package.agent.lock` post-install
@@ -68,6 +74,8 @@ The archive packlist MUST be deterministic.
   - `.DS_Store`, `Thumbs.db`
   - `package.agent.lock`
   - `evals/reports/**`
+
+**Agent Plugins:** The algorithm above does not apply to an Agent Plugin (§10). Its packlist MUST contain every file under the plugin root except version control metadata (`.git/`, `.hg/`, `.svn/`). `treeDigest` (§12.2) covers the same set.
 
 **Packlist rules:**
 - Archive entries MUST use forward-slash paths relative to the package root.
@@ -112,6 +120,30 @@ Following npm convention, packages support a `@scope/name` format for namespacin
 | `@myorg/code-review` | `myorg--code-review` |
 
 The `--` separator is reversible and unambiguous because valid name segments cannot start with hyphens.
+
+#### Registry Identity of an Agent Plugin
+
+An Agent Plugin (§10) can lack a version or use a name that is not a valid package name. The registry identity is therefore separate from the plugin's own name, and registries MUST store it outside the plugin files.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `package` | `string` | **Yes** | Package name in this registry, assigned at import. MUST follow the name rules above. |
+| `version` | `string` | **Yes** | SemVer. The plugin's `version` when it is valid SemVer, otherwise supplied by the importer. |
+| `pluginName` | `string` | **Yes** | The unchanged `name` from `plugin.json`. |
+| `pluginVersion` | `string` | No | The unchanged `version` from `plugin.json`, when present. |
+| `treeDigest` | `string` | **Yes** | Digest of the plugin's file tree, as defined below. |
+
+Tools MUST NOT derive `package` from `pluginName`, or the reverse, when they resolve or update a package.
+
+**`treeDigest`** has the form `sha256-<lowercase hex>`. It is the SHA-256 of the UTF-8 concatenation of one line per file, sorted by the bytes of the path:
+
+```
+file <sha256 hex of the content> <path>\n
+link <sha256 hex of the link target> <path>\n
+```
+
+- `link` applies to symbolic links; directories are not listed.
+- Paths MUST be relative to the plugin root and use forward slashes. Tools MUST reject a path that contains a line break.
 
 ### 12.3 Dist-Tags
 
@@ -409,6 +441,7 @@ Registries MUST use the following machine-readable error codes in the `error.cod
 | `TAG_NOT_FOUND` | `404` | Dist-tag does not exist |
 | `UNAUTHORIZED` | `401` | Authentication required |
 | `FORBIDDEN` | `403` | Insufficient permissions |
+| `SOURCE_NOT_APPROVED` | `403` | The package version from this source is not approved for the requesting organization. The client MUST NOT retry against another registry. |
 | `RATE_LIMITED` | `429` | Rate limit exceeded |
 | `REGISTRY_UNAVAILABLE` | `503` | Registry temporarily unavailable |
 | `PACKAGE_YANKED` | `410` | Version is yanked (not available for new resolution) |

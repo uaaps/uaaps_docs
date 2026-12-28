@@ -64,7 +64,7 @@ Static compatibility matrices become outdated. To enable runtime discovery, plat
   "platform": "claude-code",
   "platform_version": "1.4.2",
   "uaaps_conformance_level": 2,
-  "spec_version": "0.6.0",
+  "spec_version": "0.9.0",
   "supported_artifacts": ["skills", "commands", "agents", "rules", "hooks", "mcp"],
   "hook_events": [
     "pre-tool-use", "post-tool-use", "pre-prompt", "stop",
@@ -109,13 +109,46 @@ aam platform info --json
 
 Platforms MUST write the capabilities object to `.agent-packages/.platform-capabilities.json` at session start. Packages MAY read this file to adapt behavior based on platform support (e.g., falling back to `AGENTS.md` injection when hooks are unsupported).
 
-#### Graceful Degradation
+#### Component Requirements at Install Time
 
-When a package requires an artifact type or hook event not listed in the platform's capabilities:
+Before installation, tools MUST compare the component types and hook events in the package with the target platform. `componentRequirements` (§3) determines the result.
 
 | Situation | Behavior |
 |-----------|----------|
-| Unsupported artifact type | `aam install` emits a `WARN`: "Platform does not support `<type>`. These artifacts will be ignored." Installation proceeds. |
-| Unsupported hook event | Hook entry is skipped silently. Platform MAY log at debug level. |
+| The platform lacks a `required` component type, or an event used by `required` hooks | The tool MUST stop the install with `UAAPS-E-CAPABILITY-REQUIRED` and name the component and the platform. |
+| The platform lacks an `optional` component type or event | `aam install` emits a `WARN` that names what is ignored. Installation proceeds. |
+| Support is unknown | The tool MUST report it as unknown and MUST NOT treat it as supported. |
 | Missing permission enforcement | `aam install` emits a `WARN`: "Platform cannot enforce `<category>` permissions. Package runs with platform defaults." |
 | Lower conformance level than package requires | `aam install` emits a `WARN` listing which features will be unavailable. |
+
+### Agent Plugins Compatibility
+
+UAAPS is a functional superset of [Agent Plugins 1.1](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.1.0.md). An **Agent Plugin** is a package whose root contains `plugin.json` with a recognized Agent Plugins `$schema`. Tools MUST recognize version 1.1.0 and SHOULD recognize version 1.0.0.
+
+#### Import
+
+- Tools MUST accept every plugin that satisfies the declared Agent Plugins version, including one without `version` or with `.` in `name`.
+- Tools MUST reject a plugin that Agent Plugins requires a client to reject (`UAAPS-E-AP-INVALID`).
+- Tools and registries MUST preserve every file of the plugin byte for byte. They MUST NOT rewrite, reformat, rename, or remove any of them.
+- Tools MUST preserve unknown top-level fields and all members of `extensions`, and SHOULD report unknown top-level fields.
+- Tools MUST enforce the Agent Plugins path containment rules before they read or extract any file.
+- An Agent Plugin MUST NOT need a UAAPS runtime on a platform that supports Agent Plugins and every component in the plugin.
+
+#### Plugins With a UAAPS Manifest
+
+`package.agent.json` is OPTIONAL for an Agent Plugin. When both manifests exist:
+
+- `plugin.json` is authoritative for the fields it defines, and `package.agent.json` for everything else.
+- The `version` values MUST be equal when both are present.
+- The unscoped part of the UAAPS `name` MUST equal the plugin `name`, with every `.` replaced by `-`.
+- A violation is an error (`UAAPS-E-AP-CONFLICT`).
+
+Without `package.agent.json`, the defaults of `componentRequirements` apply, so hooks are `required`.
+
+#### Export
+
+- An imported Agent Plugin MUST be exported as its preserved files.
+- When a tool exports another UAAPS package as an Agent Plugin, it MUST list every component it omits.
+- Tools MUST stop the export when an omitted component is `required`.
+- Data for UAAPS-only components MUST use the extension namespace `io.aamregistry`, in `extensions` and, for files, in the top-level directory `io.aamregistry/`.
+- A tool MUST NOT claim that an exported package is a valid Agent Plugin unless it satisfies the Agent Plugins 1.1.0 schemas.

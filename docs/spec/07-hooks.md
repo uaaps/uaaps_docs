@@ -106,6 +106,22 @@ For `stop` / `sub-agent-end`:
 | `2` | Blocking error. `stderr` fed back to agent. |
 | Other | Non-blocking error. Logged only. |
 
+### Agent Plugins Hooks
+
+An Agent Plugin (§10) declares hooks in `hooks.json` at its root. Tools MUST accept that file as defined by Agent Plugins 1.1 and MUST keep its handlers apart from UAAPS handlers.
+
+| Aspect | UAAPS `hooks/hooks.json` | Agent Plugins `hooks.json` |
+|--------|--------------------------|----------------------------|
+| Handler | Shell command string | One executable token plus `args` |
+| Exit code `2` | Blocks the action | Handler failure, not a decision |
+| Denial | Exit code `2` or a JSON decision | Structured `deny` result with status `0` |
+| `matcher`, `timeout`, type `prompt` | Supported | Not defined |
+
+- Tools MUST NOT convert one format to the other implicitly.
+- A tool that offers explicit conversion MUST preserve blocking behavior. When it cannot, it MUST treat the hook as unsupported on the target.
+
+> **Security.** A blocking hook that is only renamed can stop blocking.
+
 ### Hook Field Reference
 
 | Field | Type | Required | Description |

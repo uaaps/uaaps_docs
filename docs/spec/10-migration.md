@@ -181,7 +181,7 @@ A Codex-native export SHOULD produce a repository tree shaped like:
 | `commands/<name>.md` | `.agents/skills/cmd-<name>/SKILL.md` | Convert command to a generated skill for explicit user invocation. |
 | `agents/<name>/agent.yaml` + `system-prompt.md` | `.agents/skills/agent-<name>/SKILL.md` | Convert agent definition into a generated skill persona. |
 | `rules/` + root `AGENTS.md` | `AGENTS.md` | Compile/merge into Codex instruction file(s). |
-| `hooks/` | No native output | Emit warning: unsupported on Codex. |
+| `hooks/` | Codex hook configuration | Convert only when blocking behavior is preserved (§8). Otherwise apply `componentRequirements` (§10). |
 | `mcp/servers.json` | No direct 1:1 file | Emit Codex-side metadata only when exact mapping exists; otherwise warn. |
 | `tests/`, `evals/` | No runtime output | Omit from native runtime layout; MAY remain in bundle metadata. |
 | `package.agent.json` | Not consumed by Codex runtime | MAY be retained in bundle/reference metadata, but MUST NOT be required at runtime. |
@@ -207,7 +207,7 @@ Codex does not define a native slash-command artifact. A UAAPS command export th
 
 ### Agent Conversion Rules
 
-Codex does not define a native `agents/` artifact separate from skills. A UAAPS agent export therefore uses a generated skill:
+Codex reads custom agents from `.codex/agents/*.toml`, outside plugins. An exporter MAY write that format when it installs into a project. The portable export uses a generated skill:
 
 1. Each agent MUST be converted into a generated skill directory named `agent-<agent-name>` unless the user requests a different naming strategy.
 2. The generated `SKILL.md` MUST combine:
@@ -232,7 +232,7 @@ The Codex export tool MUST emit a `WARN` for each artifact or field that cannot 
 
 | UAAPS feature | Codex export behavior |
 |---------------|-----------------------|
-| Hooks | Warn and omit. |
+| Hooks that cannot be converted with their blocking behavior | Stop when hooks are `required` (§10), otherwise warn and omit. |
 | Hook tests | Warn and omit. |
 | Package permissions | Warn if the package depends on host-enforced permissions not available in Codex native export. |
 | MCP server config without Codex metadata equivalent | Warn and omit direct conversion. |

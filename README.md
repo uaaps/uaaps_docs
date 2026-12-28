@@ -1,6 +1,6 @@
 # 📦 UAAPS — Universal Agentic Artifact Package Specification
 
-> **Version:** 0.8.0-draft &nbsp;|&nbsp; **Status:** 🌐 Open Standard, seeking collaborators
+> **Version:** 0.9.0-draft &nbsp;|&nbsp; **Status:** 🌐 Open Standard, seeking collaborators
 
 ✍️ **Write once. Deploy to any agent platform.**
 

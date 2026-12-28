@@ -29,9 +29,45 @@
       "type": "string",
       "maxLength": 1024
     },
-    "author": {
-      "description": "Author name or organization identifier.",
+    "displayName": {
+      "description": "Human-readable package name for presentation.",
       "type": "string"
+    },
+    "author": {
+      "description": "Author name or organization identifier, or an object with name, email and url.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name":  { "type": "string" },
+            "email": { "type": "string" },
+            "url":   { "type": "string" }
+          }
+        }
+      ]
+    },
+    "privacyPolicyUrl": {
+      "description": "URL of the publisher's privacy policy.",
+      "type": "string"
+    },
+    "termsOfServiceUrl": {
+      "description": "URL of the publisher's terms of service.",
+      "type": "string"
+    },
+    "componentRequirements": {
+      "description": "Marks component types as required or optional on the target platform. Default: hooks required, all others optional. See §10.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skills":   { "$ref": "#/$defs/requirementLevel" },
+        "commands": { "$ref": "#/$defs/requirementLevel" },
+        "agents":   { "$ref": "#/$defs/requirementLevel" },
+        "rules":    { "$ref": "#/$defs/requirementLevel" },
+        "hooks":    { "$ref": "#/$defs/requirementLevel" },
+        "mcp":      { "$ref": "#/$defs/requirementLevel" }
+      }
     },
     "license": {
       "description": "SPDX license identifier or filename (e.g. 'Apache-2.0', 'LICENSE').",
@@ -94,7 +130,7 @@
       "uniqueItems": true
     },
     "dependencies": {
-      "description": "Other UAAPS packages required. Keys are package names, values are SemVer ranges.",
+      "description": "Other UAAPS packages required. Keys are package names. Values are SemVer ranges, or objects with version and registry. See §13.1.",
       "$ref": "#/$defs/dependencyMap"
     },
     "optionalDependencies": {
@@ -115,7 +151,7 @@
     },
     "resolutions": {
       "description": "Force specific versions for transitive dependencies to resolve conflicts.",
-      "$ref": "#/$defs/dependencyMap"
+      "$ref": "#/$defs/versionMap"
     },
     "systemDependencies": {
       "description": "OS-level and runtime requirements. Verified via pre-flight checks; not auto-installed (except pip/npm with --install-system-deps).",
@@ -297,7 +333,7 @@
     "mcp":      { "description": "Override path to MCP servers.json.", "type": "string" },
     "dist-tags": {
       "description": "Named aliases for specific package versions (e.g. 'stable', 'bank-approved').",
-      "$ref": "#/$defs/dependencyMap"
+      "$ref": "#/$defs/versionMap"
     },
     "x-claude": {
       "description": "Claude Code vendor extension fields.",
@@ -319,9 +355,32 @@
         "description": { "type": "string", "maxLength": 1024 }
       }
     },
-    "dependencyMap": {
+    "requirementLevel": {
+      "type": "string",
+      "enum": ["required", "optional"]
+    },
+    "versionMap": {
       "type": "object",
       "additionalProperties": { "type": "string" }
+    },
+    "dependencyMap": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/dependencyValue" }
+    },
+    "dependencyValue": {
+      "description": "A SemVer range, or a range with an explicit source registry. See §13.1.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["version", "registry"],
+          "additionalProperties": false,
+          "properties": {
+            "version":  { "description": "SemVer range.", "type": "string" },
+            "registry": { "description": "Registry id from the client configuration, or a registry base URL.", "type": "string", "minLength": 1 }
+          }
+        }
+      ]
     },
     "dependencyGroupMap": {
       "type": "object",

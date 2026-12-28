@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.9.0-draft] — 2026-12-28
+
+### Added
+- §3 Manifest: `componentRequirements`, `displayName`, `privacyPolicyUrl`, `termsOfServiceUrl`, and an object form of `author`
+- §6 Agents: normative artifact reference syntax (`name`, `package:name`)
+- §8 Hooks, §9 MCP: Agent Plugins `hooks.json` and `mcp.json` as input formats; `streamable-http` transport
+- §10 Compatibility: Agent Plugins 1.1 import and export rules; install-time check of component requirements
+- §12 Packaging: registry identity of an Agent Plugin, `treeDigest`, scope mapping, error code `SOURCE_NOT_APPROVED`
+- §13.1 Dependencies: every dependency has exactly one source; explicit `registry` in a dependency value
+- §16 Validation: diagnostic codes
+
+### Changed
+- §10 Compatibility: an unsupported hook event stops the install unless hooks are marked `optional`
+- §10, §8, §5, §6: platform support follows current vendor documentation
+- §12.1 Packaging: an archive contains `package.agent.json` or, for an Agent Plugin, `plugin.json`
+
+### Removed
+- **Breaking:** §13.8 skill-level dependencies. `compatibility` in `SKILL.md` is a string; the map form is a warning in this version and an error in the next
+
 ## [0.8.0-draft] — 2026-03-13
 
 ### Added

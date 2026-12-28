@@ -68,9 +68,9 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "description": "Transport type. Use 'http' (HTTP Stream, with SSE fallback) or 'sse' (Server-Sent Events only).",
+          "description": "Transport type. Use 'streamable-http' or its alias 'http', or 'sse' (Server-Sent Events only).",
           "type": "string",
-          "enum": ["http", "sse"]
+          "enum": ["streamable-http", "http", "sse"]
         },
         "url": {
           "description": "URL of the remote MCP server. Also accepts Unix socket paths (unix:///path/to/server.sock) and Windows named pipes (pipe:///pipe/name).",
