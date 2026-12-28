@@ -78,7 +78,7 @@ Each variable in the `variables` array has:
 | Platform | Native Support | Location | Invocation |
 |----------|---------------|----------|------------|
 | Claude Code | ✅ Yes | `commands/` (.md files), `.claude/prompts/` | `/package-name:command-name` (e.g. `/code-review:review`) |
-| Cursor | ✅ Prompts / ⚠️ Commands via rules | `.cursor/prompts/` | No native `/command` from plugins |
+| Cursor | ✅ Yes | Plugin `commands/` | Slash command |
 | GitHub Copilot | ✅ Yes | `.github/prompts/<name>.prompt.md` | Via prompt picker |
 | Codex | ⚠️ Via generated skills | `.agents/skills/cmd-<name>/` | Explicit skill invocation |
 

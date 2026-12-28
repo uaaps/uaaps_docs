@@ -2,15 +2,19 @@
 
 ### Artifact Support by Platform
 
+Checked against vendor documentation on 2026-12-28. Support means that the platform reads the artifact in its own format and location; conversion can still be needed.
+
 | Artifact | Claude Code | Cursor | Copilot | Codex | Standard | Confidence |
 |----------|------------|--------|---------|-------|----------|------------|
-| **Skills (SKILL.md)** | ✅ Native | ✅ v2.2+ | ⚠️ `.github/skills/` (Preview) | ✅ CLI+App | agentskills.io | Community |
-| **Commands** | ✅ Native | ⚠️ Via rules | ✅ `.prompt.md` | ⚠️ Via skills | Package-defined | Official |
-| **Agents** | ✅ Native (`agents/<name>/` dir) | ⚠️ Via rules | ✅ `.agent.md` | ⚠️ Via skills | Package-defined | Official |
+| **Skills (SKILL.md)** | ✅ Native | ✅ v2.2+ | ✅ `.github/skills/`, plugin `skills/` | ✅ CLI+App | agentskills.io | Community |
+| **Commands** | ✅ Native | ✅ Plugin `commands/` | ✅ `.prompt.md`, plugin `commands/` | ⚠️ Via skills (custom prompts are deprecated) | Package-defined | Official |
+| **Agents** | ✅ Native (plugin `agents/*.md`) | ✅ Plugin `agents/` | ✅ `.agent.md` | ✅ `.codex/agents/*.toml` (outside plugins) | Package-defined | Official |
 | **Rules / Instructions** | ✅ `CLAUDE.md` | ✅ `.cursor/rules/*.mdc` | ✅ `.instructions.md` | ⚠️ `AGENTS.md` | Package-defined | Official |
 | **AGENTS.md** | ✅ | ✅ | ✅† | ✅ | agents.md | Official |
-| **Hooks** | ✅ 10 events | ⚠️ 5 events (Community) | ⚠️ 4 events (Inferred) | ❌ | Package-defined | Mixed |
-| **MCP Servers** | ✅ Native | ✅ Native | ✅ CCA + VS Code | ⚠️ Limited | MCP Protocol | Official |
+| **Hooks** | ✅ 35 events | ✅ 21 events | ✅ 14 events | ✅ 14 events | Package-defined, Agent Plugins 1.1 (5 events) | Official |
+| **MCP Servers** | ✅ Native | ✅ Native | ✅ CCA + VS Code | ✅ Native | MCP Protocol | Official |
+| **Agent Plugins 1.1** | ❌ Own plugin format | ⚠️ Skills and MCP; hook support is unclear | ✅ Copilot CLI | ✅ | agent-plugins.org | Official |
+| **Plugin dependencies** | ✅ Native | ❌ Not documented | ❌ Not documented | ❌ Not documented | Package-defined | Official |
 
 ### Instruction File Compatibility
 

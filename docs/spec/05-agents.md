@@ -94,6 +94,6 @@ Provide severity ratings (Critical/High/Medium/Low) with remediation.
 | Platform | Native Support | Migration |
 |----------|---------------|-----------|
 | Claude Code | ✅ Yes (`agents/` dir) | Direct |
-| Cursor | ⚠️ No native `agents/` | Convert `system-prompt.md` → RULE.md with `alwaysApply: true` |
+| Cursor | ✅ Plugin `agents/` | Convert to a single Markdown agent file |
 | GitHub Copilot | ✅ `.github/agents/*.agent.md` | Convert to `.agent.md` |
-| Codex | ⚠️ Via generated skills | Convert to `.agents/skills/agent-<name>/` |
+| Codex | ✅ `.codex/agents/*.toml` (outside plugins) | Convert to TOML with `name`, `description` and `developer_instructions` |
