@@ -7,7 +7,7 @@
 
 ### Overview
 
-Package tools MUST resolve the manifest's `rules` path relative to the package root, defaulting to `rules/`. All package examples below use this default. Importers MUST write UARS files there. Installers MUST discover `*.rule.md` files recursively in that directory, including files directly at its root. They MUST NOT search additional directories or treat generated platform files as UARS input. An absent default directory means the package supplies no rules.
+Package tools MUST resolve the manifest's `rules` path relative to the package root, defaulting to `rules/`. All package examples below use this default. Importers MUST write UARS files there. Installers MUST discover `*.rule.md` files recursively in that directory, including files directly at its root. They MUST NOT search additional directories or treat generated platform files as UARS input. After symlinks and `..` segments are resolved, the rules directory and every rule file read or written MUST remain within the package root. Tools MUST reject a `rules` path or rule file that resolves outside it, before reading or writing any content. An absent default directory means the package supplies no rules.
 
 Installers MUST apply the discovered rules directly or compile them for the target platform. Platform-specific output belongs in the target workspace or a target bundle (§11).
 
