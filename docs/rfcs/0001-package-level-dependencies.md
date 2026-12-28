@@ -40,8 +40,10 @@ has exactly one **source** (a registry), and the resolver uses only that source 
 
 - `compatibility` follows the Agent Skills standard: an OPTIONAL **string**, 1–500 characters, human-readable.
 - Remove the map form (`compatibility.requires`, `compatibility.packages`, `compatibility.optional`).
-- Machine-readable runtime requirements of a skill (binaries, Python, MCP servers) move to the package manifest
+- Mandatory machine-readable runtime requirements of a skill (binaries, Python, MCP servers) move to the package manifest
   `systemDependencies` (already exists, §3).
+- Optional ones (`compatibility.optional`) move to the `systemDependencies` of an `extras` entry, so they stay opt-in and
+  never become a requirement of the whole package.
 
 ### 3.2 §6 Agents — artifact references
 
@@ -49,7 +51,7 @@ Add a normative reference syntax used by `agent.yaml` `skills` and `commands`:
 
 | Form | Meaning |
 |---|---|
-| `name` | Artifact in the same package. If absent there, MAY match a unique artifact of that name among **direct** dependencies (warning `UAAPS-W-REF-IMPLICIT`). |
+| `name` | Artifact in the same package. If present there, it always wins. If absent there, MAY match a unique artifact of that name among **direct** dependencies (warning `UAAPS-W-REF-IMPLICIT`). |
 | `@scope/package:name` or `package:name` | Artifact `name` exported by the named package, which MUST be a declared dependency. |
 
 Example:
@@ -139,11 +141,11 @@ On acceptance, `docs/schemas/` gains the object form of a dependency value (AGEN
 
 | Rule | Severity | Checked by |
 |---|---|---|
-| `UAAPS-E-REF-MISSING`: an artifact reference does not resolve in the package or its declared dependencies | error | `aam validate`, `aam pack` |
-| `UAAPS-E-REF-UNDECLARED`: a qualified reference names a package that is not in `dependencies` or `peerDependencies` | error | `aam validate`, `aam pack` |
-| `UAAPS-W-REF-OPTIONAL`: a reference points into `optionalDependencies` or an `extras` dependency; the agent MUST degrade gracefully | warning | `aam validate` |
+| `UAAPS-E-REF-MISSING`: an artifact reference does not resolve in the package or its declared dependencies. Does not apply to a qualified reference into an optional dependency that is not installed or an extra that is not selected | error | `aam validate`, `aam pack` |
+| `UAAPS-E-REF-UNDECLARED`: a qualified reference names a package that is not declared in `dependencies`, `peerDependencies`, `optionalDependencies` or the `dependencies` of an `extras` entry | error | `aam validate`, `aam pack` |
+| `UAAPS-W-REF-OPTIONAL`: a qualified reference points into `optionalDependencies` or an `extras` dependency, installed or not; the agent MUST degrade gracefully when it is absent | warning | `aam validate` |
 | `UAAPS-W-REF-IMPLICIT`: a bare name resolved from a dependency, not from the same package | warning | `aam validate` |
-| `UAAPS-E-REF-AMBIGUOUS`: a bare name matches artifacts in two or more direct dependencies | error | `aam validate` |
+| `UAAPS-E-REF-AMBIGUOUS`: a bare name has no match in the same package and matches artifacts in two or more direct dependencies | error | `aam validate` |
 | `UAAPS-E-SKILL-COMPAT-MAP`: `compatibility` in `SKILL.md` is not a string | error (warning during deprecation window) | `aam validate` |
 | `UAAPS-E-DEP-SOURCE-UNRESOLVED`: the source of a dependency cannot be determined (unknown registry id, or a scope that maps to no registry and no default registry exists) | error | `aam validate`, `aam install` |
 | `UAAPS-E-DEP-SOURCE-MISMATCH`: with `--frozen`, the locked `source.registry` differs from the source the manifest and configuration determine | error | `aam install --frozen` |
@@ -157,7 +159,8 @@ dependencies (Codex, Cursor, Copilot — to be verified), the package manager in
 ## 4. Migration
 
 1. `aam validate` reads a legacy map-form `compatibility`, prints `UAAPS-E-SKILL-COMPAT-MAP` as a **warning** for one
-   minor version, and suggests: system requirements → `systemDependencies`; `packages:` entries → a package
+   minor version, and suggests: mandatory system requirements → `systemDependencies`; `optional:` entries → the
+   `systemDependencies` of an `extras` entry; `packages:` entries → a package
    dependency plus a qualified reference, or moving the skill into the same package.
 2. `aam migrate deps` (OPTIONAL tooling) rewrites the frontmatter to a string and edits the manifest.
 3. After the deprecation window the warning becomes an error.
