@@ -166,6 +166,6 @@ aam test --skill skill-name --case 01-basic  # Run a single test case
 |----------|---------------|--------|
 | Claude Code | `~/.claude/skills/`, `.claude/skills/`, plugin `skills/` | ✅ Full support |
 | Cursor | Plugin `skills/`, imported as agent-decided rules | ✅ Supported (v2.2+) |
-| GitHub Copilot | `.github/skills/`, user profile | ⚠️ Preview (not GA) |
+| GitHub Copilot | `.github/skills/`, user profile, plugin `skills/` | ✅ Supported |
 | OpenAI Codex | `~/.codex/skills/`, `.agents/skills/` | ✅ Supported |
 | Amp, Goose, OpenCode, Letta | Various paths | ✅ Supported |

@@ -50,24 +50,22 @@ Hooks execute shell commands at specific points in the agent lifecycle. They run
 
 ### Unified Hook Events
 
-| Universal Event | Claude Code | Cursor | Copilot | Can Block? | Description |
-|----------------|-------------|--------|---------|------------|-------------|
-| `pre-tool-use` | `PreToolUse` | `beforeShellCommand` / `beforeMcpCall` | `preToolUse` | **Yes** | Before tool execution |
-| `permission-request` | `PermissionRequest` | N/A | N/A | **Yes** | Permission dialog shown |
-| `post-tool-use` | `PostToolUse` | `afterFileEdit` | N/A | Feedback | After tool execution |
-| `pre-prompt` | `UserPromptSubmit` | `beforeSubmitPrompt` | `userPromptSubmitted` | **Yes** / Copilot: logging | Before prompt processed |
-| `session-start` | `SessionStart` | N/A | `sessionStart` | Context inject | New session begins |
-| `session-end` | `SessionEnd` | N/A | `sessionEnd` | Cleanup | Session terminates |
-| `stop` | `Stop` | `stop` | N/A | **Yes** | Agent finishes responding |
-| `sub-agent-end` | `SubagentStop` | N/A | N/A | **Yes** | Sub-agent finishes |
-| `pre-compact` | `PreCompact` | N/A | N/A | No | Before context compaction |
-| `notification` | `Notification` | N/A | N/A | No | System notification |
+| Universal Event | Agent Plugins 1.1 | Claude Code | Codex | Copilot | Cursor | Can Block? | Description |
+|----------------|-------------------|-------------|-------|---------|--------|------------|-------------|
+| `pre-tool-use` | `PreToolUse` | `PreToolUse` | `PreToolUse` | `preToolUse` | `preToolUse` | **Yes** | Before tool execution |
+| `permission-request` | N/A | `PermissionRequest` | `PermissionRequest` | `permissionRequest` | N/A | **Yes** | Permission dialog shown |
+| `post-tool-use` | `PostToolUse` | `PostToolUse` | `PostToolUse` | `postToolUse` | `postToolUse` | Feedback | After tool execution |
+| `pre-prompt` | `UserPromptSubmit` | `UserPromptSubmit` | `UserPromptSubmit` | `userPromptSubmitted` | `beforeSubmitPrompt` | **Yes** / Copilot: No | Before prompt processed |
+| `session-start` | `SessionStart` | `SessionStart` | `SessionStart` | `sessionStart` | `sessionStart` | Context inject | New session begins |
+| `session-end` | N/A | `SessionEnd` | `SessionEnd` | `sessionEnd` | `sessionEnd` | Cleanup | Session terminates |
+| `stop` | `Stop` | `Stop` | `Stop` | `agentStop` | `stop` | **Yes** | Agent finishes responding |
+| `sub-agent-end` | N/A | `SubagentStop` | `SubagentStop` | `subagentStop` | `subagentStop` | **Yes** | Sub-agent finishes |
+| `pre-compact` | N/A | `PreCompact` | `PreCompact` | `preCompact` | `preCompact` | No | Before context compaction |
+| `notification` | N/A | `Notification` | N/A | `notification` | N/A | No | System notification |
 
-> **Copilot hook gaps**: Copilot currently supports 4 hook events vs Claude Code's 10. The `stop`, `post-tool-use`, `permission-request`, `sub-agent-end`, `pre-compact`, and `notification` events have no Copilot equivalent.
+> **Event names only.** Checked against vendor documentation on 2026-12-28. The table maps names and timing. Input payloads, results and blocking behavior differ between platforms, so a renamed hook is not a converted hook.
 >
-> **Copilot hook confidence — Inferred**: The Copilot event names listed here (`preToolUse`, `userPromptSubmitted`, `sessionStart`, `sessionEnd`) are inferred mappings and do not correspond to a publicly documented `hooks.json`-style API in GitHub Copilot. GitHub Copilot Extensions use a distinct GitHub App webhook mechanism. Treat these event names as aspirational until official documentation confirms them.
->
-> **Cursor hook confidence — Community**: Cursor hook event names (`beforeShellCommand`, `beforeMcpCall`, `afterFileEdit`, `beforeSubmitPrompt`, `stop`) are documented by the community and are not part of an official public API specification. Treat them as subject to change across Cursor releases.
+> **Copilot surfaces**: Copilot CLI supports all listed events. The Copilot cloud agent does not fire `notification`, and `permissionRequest` has no effect there.
 
 ### Hook Types
 
