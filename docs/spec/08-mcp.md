@@ -23,10 +23,20 @@ Model Context Protocol servers extend agent capabilities with external tool acce
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `servers` | `map<string, ServerDef>` | **Yes** | Map of server name to server definition. Server names MUST be `[a-z0-9-]`. |
-| `servers.<name>.command` | `string` | **Yes** | Executable used to launch the MCP server process. |
+| `servers.<name>.command` | `string` | For `stdio` | Executable used to launch the MCP server process. |
 | `servers.<name>.args` | `string[]` | No | Arguments passed to the command. |
 | `servers.<name>.env` | `map<string, string>` | No | Environment variables injected into the server process. Use `${VAR}` syntax to reference host-environment variables (e.g. `${API_KEY}`). |
-| `servers.<name>.type` | `string` | No | Transport type. Permitted values: `stdio` (default), `http`. |
+| `servers.<name>.type` | `string` | For remote servers | Transport type. Permitted values: `stdio` (default), `streamable-http`, `sse`, `http`. `http` is an alias of `streamable-http`. |
+| `servers.<name>.url` | `string` | For remote servers | URL of the remote MCP server. |
+| `servers.<name>.headers` | `map<string, string>` | No | HTTP headers sent with every request to a remote server. |
+
+### Agent Plugins `mcp.json`
+
+An Agent Plugin (§10) declares servers in `mcp.json` at its root, under the key `mcpServers`. Tools MUST accept that file as defined by Agent Plugins 1.1.
+
+- Tools MUST NOT expand variables in `url` or `headers` of an `mcp.json` server.
+- Tools MUST NOT write a resolved secret or input value into an `mcp.json` file they generate.
+- When a package contains both `mcp.json` and `mcp/servers.json`, both apply. The same server name in both files is an error (`UAAPS-E-AP-CONFLICT`).
 
 ### Platform Mapping
 

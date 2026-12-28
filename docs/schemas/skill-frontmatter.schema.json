@@ -22,26 +22,10 @@
       "type": "string"
     },
     "compatibility": {
-      "description": "Runtime and dependency requirements for this skill.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "requires": {
-          "description": "Required packages or runtimes (e.g. 'python>=3.10', 'pypdf').",
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        "optional": {
-          "description": "Optional packages for enhanced behavior (graceful degradation if absent).",
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        "packages": {
-          "description": "Cross-skill dependencies (e.g. 'code-review/git-utils').",
-          "type": "array",
-          "items": { "type": "string" }
-        }
-      }
+      "description": "Human-readable environment requirements. Tools do not resolve it; machine-readable requirements belong in the package manifest. See §13.8.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
     },
     "metadata": {
       "description": "Arbitrary extension key-value pairs. All values must be strings.",

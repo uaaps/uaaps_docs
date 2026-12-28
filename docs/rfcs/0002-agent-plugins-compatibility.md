@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** |
+| Status | **Accepted** 2026-12-28, implemented in `0.9.0-draft` |
 | Date | 2026-12-28 |
 | Targets | UAAPS `0.8.0-draft`: §3 Manifest, §8 Hooks, §9 MCP, §10 Compatibility, §12 Packaging, §16 Validation |
 | Reference | [Agent Plugins Specification 1.1.0](https://github.com/agentplugins/agent-plugins-spec/blob/main/spec/1.1.0.md) ("AP" below) |

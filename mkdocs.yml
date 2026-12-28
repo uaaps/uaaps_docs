@@ -73,5 +73,6 @@ nav:
     - Implementers Guide: guides/implementers.md
   - RFCs:
     - "RFC 0001: Package-level dependencies": rfcs/0001-package-level-dependencies.md
+    - "RFC 0002: Agent Plugins compatibility": rfcs/0002-agent-plugins-compatibility.md
   - Schemas: schemas/README.md
   - Changelog: changelog.md

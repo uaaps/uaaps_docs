@@ -28,15 +28,15 @@
       "pattern": ".*\\.md$"
     },
     "skills": {
-      "description": "Skills this agent activates. Reference by skill name (within this package) or 'package:skill' for cross-package references.",
+      "description": "Skills this agent activates. Each entry is an artifact reference: 'name' (same package) or 'package:name' / '@scope/package:name' (declared dependency). See §6.",
       "type": "array",
-      "items": { "type": "string" },
+      "items": { "$ref": "#/$defs/artifactReference" },
       "uniqueItems": true
     },
     "commands": {
-      "description": "Commands (including parameterized templates) this agent uses. Reference by command name.",
+      "description": "Commands (including parameterized templates) this agent uses. Each entry is an artifact reference. See §6.",
       "type": "array",
-      "items": { "type": "string" },
+      "items": { "$ref": "#/$defs/artifactReference" },
       "uniqueItems": true
     },
     "tools": {
@@ -65,6 +65,12 @@
         }
       },
       "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "artifactReference": {
+      "type": "string",
+      "pattern": "^((@[a-z0-9][a-z0-9_-]{0,63}/)?[a-z0-9][a-z0-9-]{0,63}:)?[a-z0-9][a-z0-9-]{0,63}$"
     }
   }
 }

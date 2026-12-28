@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (approved for submission by PO 2026-12-21) |
+| Status | **Accepted** 2026-12-28, implemented in `0.9.0-draft` |
 | Author | AAH agent team, for Roman (PO) |
 | Date | 2026-12-21 |
 | Targets | UAAPS `0.8.0-draft` (uaaps_docs 9379291): §4 Skills, §6 Agents, §11 Migration, §12 Packaging, §13 Dependencies, §16 Validation |

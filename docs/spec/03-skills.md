@@ -14,10 +14,7 @@ description: >                      # Max 1024 chars. WHAT it does + WHEN to use
 
 # === OPTIONAL (Open Standard) ===
 license: Apache-2.0
-compatibility:                      # Only if skill has special requirements
-  requires:
-    - python>=3.10
-    - pypdf
+compatibility: Requires Python 3.10+ and pypdf   # Free text, 1-500 characters
 metadata:                           # Arbitrary key-value extensions
   author: my-org
   version: "1.0"
@@ -45,7 +42,7 @@ Concrete usage examples...
 | `name` | `string` | **Yes** | agentskills.io | `[a-z0-9-]`, max 64 chars |
 | `description` | `string` | **Yes** | agentskills.io | What + When. Max 1024 chars. |
 | `license` | `string` | No | agentskills.io | License identifier or filename |
-| `compatibility` | `map` | No | agentskills.io | Environment requirements |
+| `compatibility` | `string` | No | agentskills.io | Human-readable environment requirements, 1–500 characters. Tools MUST NOT resolve it. Machine-readable requirements belong in the manifest (§13.8). |
 | `metadata` | `map<str,str>` | No | agentskills.io | Extension key-value pairs |
 | `allowed-tools` | `string` | No | Extension | Space-delimited tool whitelist. Honored by Claude Code; has no documented effect on Cursor, Copilot, or Codex. |
 | `context` | `string` | No | Claude ext. (Inferred) | `"fork"` for isolated execution |

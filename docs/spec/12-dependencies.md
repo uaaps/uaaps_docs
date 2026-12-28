@@ -106,6 +106,31 @@ Extras let package authors publish consumer-facing feature bundles without makin
 - In this version of the spec, extras MAY affect dependency resolution, system dependency checks, root-package artifact activation, and root-package permissions. They MUST NOT alter manifest parsing semantics or the dependency metadata of transitive packages.
 - Extra names are author-defined, but short capability names such as `ocr`, `github`, and `enterprise` are RECOMMENDED.
 
+#### Dependency Source
+
+Every dependency has exactly one **source**: the registry it is resolved from. Packages with the same name from different sources are different packages.
+
+A value in `dependencies`, `optionalDependencies`, `peerDependencies`, or the `dependencies` of a group or an extra MUST use one of these forms:
+
+| Form | Source |
+|------|--------|
+| `"^1.3"` | The registry that the package's scope maps to in the client configuration (§12). For an unscoped package or an unmapped scope, the consumer's default registry. |
+| `{ "version": "^1.3", "registry": "<id or URL>" }` | The named registry. An id MUST match a `registries.sources[].name` in the client configuration. A URL MUST be a registry base URL. |
+
+```jsonc
+"dependencies": {
+  "@acme/code-review": "^1.3",          // registry mapped to @acme
+  "pdf-tools": { "version": "^2.0", "registry": "https://aamregistry.io" }
+}
+```
+
+- An explicit `registry` MUST take precedence over the scope mapping.
+- The resolver MUST resolve each dependency only from its source. It MUST NOT fall back to another registry when the source has no such package or no matching version.
+- Transitive dependencies MUST follow the same rules, using the configuration of the consumer that runs the install.
+- Two dependencies with the same name from different sources in one package are an error (`UAAPS-E-REF-AMBIGUOUS`).
+
+> **Security.** A fallback allows dependency confusion: a public package with the name of a private one is installed instead of it.
+
 ### 13.2 Version Constraint Syntax
 
 UAAPS uses **SemVer 2.0** with npm-style range operators:
@@ -211,6 +236,7 @@ When extras are selected during lock generation, the lock file SHOULD record the
 - If `package.agent.lock` exists, install uses **locked versions** (reproducible builds).
 - `aam install` reads the lock file; `aam update` regenerates it.
 - Lock files SHOULD be committed to version control for deterministic environments.
+- With `--frozen`, an install MUST fail when the source that the manifest and the configuration determine differs from the locked `source.registry` (`UAAPS-E-DEP-SOURCE-MISMATCH`).
 - Tools MUST support reading lock file version `1` and `2`. Tools writing new lock files SHOULD write version `2`.
 
 ### 13.4 Resolution Algorithm
@@ -225,7 +251,7 @@ Resolution proceeds through five named phases:
 
 **Phase 3: Resolve** — For each unresolved requirement, in topological order:
 
-  a. `fetch_versions` — Query the registry (or cache) for all published, non-yanked versions.
+  a. `fetch_versions` — Determine the dependency's source (§13.1), then query only that registry (or its cache) for all published, non-yanked versions.
   b. `filter_by_constraint` — Discard versions not matching the constraint.
   c. `select_version` — Pick the highest compatible version using this priority:
      1. Locked version (from `package.agent.lock`, if not `--latest`)
@@ -240,6 +266,8 @@ Resolution proceeds through five named phases:
   b. `check_conflicts` — If two packages require incompatible versions of the same dependency, apply the conflict resolution strategy (see §13.9).
   c. `check_peers` — Each `peerDependency` MUST be satisfied by the root package or an ancestor in the graph. Unmet peers produce a warning (or error with `--strict-peers`).
   d. `check_system` — Run system dependency pre-flight checks for all resolved packages.
+  e. `check_references` — Resolve the artifact references of all agents (§6) against the resolved package set.
+  f. `check_components` — Check component requirements against the target platform (§10).
 
 **Phase 5: Commit**
 
@@ -405,30 +433,27 @@ aam install my-package
 | `binaries` | ❌ Never | Manual install instructions provided |
 | `mcp-servers` | ✅ Via MCP registry | `--install-system-deps` |
 
-### 13.8 Skill-Level Dependencies
+### 13.8 Skill Requirements
 
-Individual skills can declare their own dependencies in SKILL.md frontmatter, complementing the package-level manifest:
+Skills do not declare dependencies. The package is the only unit that declares, versions, locks, and resolves them.
 
-```yaml
----
-name: pdf-processing
-description: Extract text and fill forms in PDFs.
-compatibility:
-  requires:
-    - python>=3.10
-    - pypdf>=4.0
-    - pdfplumber
-  packages:                          # UAAPS extension
-    - code-review/git-utils          # Depends on another skill
-  optional:
-    - tesseract-ocr                  # For OCR, graceful degradation
----
-```
+- Skills that require each other MUST be shipped in the same package.
+- A skill that needs a skill from another package makes its **package** depend on that package.
+- Mandatory runtime requirements of a skill (binaries, runtimes, MCP servers) MUST be declared in the package's `systemDependencies`.
+- Optional runtime requirements SHOULD be declared in the `systemDependencies` of an `extras` entry, so they stay opt-in.
+- `compatibility` in `SKILL.md` is human-readable text (§4). Tools MUST NOT derive dependencies from it.
 
-**Resolution order**:
-1. Package-level `systemDependencies` checked first (covers most skills).
-2. Skill-level `compatibility.requires` checked on activation (lazy check).
-3. Skill-level `compatibility.packages` resolved transitively if referencing other skills.
+A **meta-package**, a manifest that declares only `dependencies`, MAY compose small packages for a team or a role.
+
+#### Migration From the Map Form
+
+Versions up to 0.8 allowed a map in `compatibility`. Tools MUST report it as `UAAPS-E-SKILL-COMPAT-MAP`. In spec version 0.9 this diagnostic is a warning; from the next minor version it is an error.
+
+| Legacy entry | Replacement |
+|--------------|-------------|
+| `compatibility.requires` | `systemDependencies` of the package |
+| `compatibility.optional` | `systemDependencies` of an `extras` entry |
+| `compatibility.packages` | A package dependency plus a qualified reference (§6), or the skill moved into the same package |
 
 ### 13.9 Conflict Resolution
 

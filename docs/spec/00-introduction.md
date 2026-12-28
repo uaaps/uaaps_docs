@@ -1,7 +1,7 @@
 # Universal Agentic Artifact Package Specification (UAAPS)
 
-> **Version**: 0.6.0-draft
-> **Date**: 2026-02-23  
+> **Version**: 0.9.0-draft  
+> **Date**: 2026-12-28  
 > **Purpose**: Define a universal, portable package standard for AI agent artifacts — analogous to Docker for containers or npm for JavaScript packages.  
 > **Goal**: Write once, deploy to any agent platform. Simplify migration. Eliminate vendor lock-in.
 
@@ -64,7 +64,7 @@ To enable graceful evolution of the specification across tool versions:
 
 1. **Manifest fields**: Consumers MUST ignore unrecognized top-level fields in `package.agent.json`. A tool implementing spec v0.5.0 MUST NOT reject a manifest solely because it contains fields introduced in v0.6.0.
 2. **Frontmatter fields**: Consumers MUST ignore unrecognized frontmatter keys in `SKILL.md`, `*.rule.md`, `agent.yaml`, `system-prompt.md`, and command `.md` files.
-3. **Hook events**: Consumers MUST ignore hook event names they do not support. Unknown events in `hooks.json` MUST NOT cause a parse error.
+3. **Hook events**: Consumers MUST ignore hook event names they do not support. Unknown events in `hooks.json` MUST NOT cause a parse error. The install-time check of component requirements (§10) still applies.
 4. **Vendor extensions**: Consumers MUST silently ignore unrecognized `x-*` keys (restated from §3 for emphasis).
 5. **Enum values**: When a field specifies an enumeration (e.g., `installMode` values), consumers MUST treat unrecognized enum values as a warning, not an error, unless the field is marked as **closed** (no future values will be added).
 
@@ -124,7 +124,7 @@ Platforms declare their conformance level via `aam platform info` output and in 
 
 ```
 UAAPS Conformance: Level 2 (Installer)
-Spec Version: 0.6.0
+Spec Version: 0.9.0
 ```
 
 A platform MUST NOT claim a conformance level unless it implements ALL requirements of that level. Partial implementations MUST declare the highest level they fully satisfy.
