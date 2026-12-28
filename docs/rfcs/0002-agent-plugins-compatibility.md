@@ -77,7 +77,8 @@ A tool MUST NOT derive one name from the other when it resolves or updates a pac
 
 ### 4.4 Required and optional capabilities (G9)
 
-A package MAY mark each component as `required` or `optional`. The default is open (Q2).
+A package MAY mark each component as `required` or `optional`. An unmarked hook is `required`; every other unmarked
+component is `optional` (PO decision 2026-12-28).
 
 | Situation | Behavior |
 |---|---|
@@ -93,7 +94,8 @@ types it does not support.
 - An AP plugin exports as its preserved files, so the round trip is lossless by construction.
 - A UAAPS package exports to AP only the parts AP can express. The tool MUST list every omitted component.
 - Hook type `prompt` and the events without an AP equivalent cannot be exported.
-- Data for UAAPS-only components in an exported plugin belongs in an AP extension namespace (Q1).
+- Data for UAAPS-only components in an exported plugin belongs under the AP extension namespace `io.aamregistry`, in
+  `extensions` and, for files, in the top-level directory `io.aamregistry/` (PO decision 2026-12-28).
 
 ## 5. New validation rules (§16)
 
@@ -121,7 +123,7 @@ The CI suite uses reference plugins and checks the published AP 1.1.0 schemas:
 
 ## 7. Open questions
 
-- Q1: Which reverse-domain namespace does UAAPS use for AP extensions? It SHOULD be a domain the project controls.
-- Q2: Is a component without a marking `required` or `optional`? Proposal: hooks are `required`, everything else `optional`.
+- Q1: Resolved 2026-12-28: the extension namespace is `io.aamregistry`.
+- Q2: Resolved 2026-12-28: an unmarked hook is `required`, every other unmarked component is `optional`.
 - Q3: AP lists dependencies, permissions, provenance and enterprise controls as future considerations. How does UAAPS
   migrate if AP standardizes them?
