@@ -1,21 +1,33 @@
 # UAAPS — Universal Agentic Artifact Package Specification
 
-**Write once. Deploy to any agent platform.**
+**AI agents need their own package infrastructure. UAAPS is the open standard to build it on.**
 
-UAAPS is the open standard for packaging AI agent artifacts — analogous to Docker for containers or npm for JavaScript packages. A single package works across Claude Code, GitHub Copilot, Cursor, OpenAI Codex, and any compliant platform.
+Skills, rules, hooks, commands, sub-agents, and MCP servers are a new kind of software. They mix instructions for a model with executable code, they run with the user's access, and each agent platform loads them in its own way. UAAPS defines how such packages are described, versioned, resolved, secured, and distributed, independently of any programming language, technology stack, or agent vendor.
+
+[Read the introduction](spec/00-introduction.md) · [Implement UAAPS](guides/implementers.md) · [View on GitHub](https://github.com/uaaps/uaaps_docs)
 
 ---
 
-## Why UAAPS?
+## Why New Infrastructure?
 
-| Problem | UAAPS Solution |
+Package systems such as npm and PyPI deliver code to a language runtime. An agent package is delivered to an agent, and that changes the requirements. An existing system would cover only part of them:
+
+| An agent package needs | What UAAPS defines |
 |---------|----------------|
-| Skills written for Claude Code can't be used in Copilot | **Portable** — one package, all platforms |
-| No lock file to reproduce agent behavior in CI | **Reproducible** — `package.agent.lock` pins exact versions |
-| Multiple packages cause silent instruction conflicts | **Composable** — namespaced skills prevent collisions |
-| No hooks for `pre-tool-use` or `permission-request` | **Lifecycle hooks** — 10 unified events |
-| No way to propagate skill updates across projects | **Registry** — versioned distribution with the `aam` CLI |
-| No standard way to verify skills and hooks work correctly | **Testable** — deterministic `tests/` + LLM-judged `evals/` |
+| Installation into different agent platforms | [Component types and platform mapping](spec/09-compatibility.md) |
+| A check that the platform supports what the package uses | [Component requirements](spec/09-compatibility.md#component-requirements-at-install-time), evaluated before install |
+| Dependencies on agent packages, tools, and runtimes in any language | [Dependency resolution](spec/12-dependencies.md) and system dependency checks |
+| The same result on every machine and in CI | [Lock file](spec/12-dependencies.md#133-lock-file-packageagentlock) with exact versions |
+| Visible permissions and a verifiable publisher | [Permissions](spec/16-security.md#171-permissions-model) and [signing](spec/13-signing.md) |
+| Distribution without a required language toolchain | [Registry](spec/11-packaging.md) over HTTP or in a plain directory |
+| Proof that skills and hooks work | Deterministic `tests/` and LLM-judged `evals/` |
+
+!!! note "Language- and technology-agnostic by design"
+    The field is young and changes quickly. Tying it to one existing ecosystem now would build that ecosystem's assumptions into the standard. UAAPS reuses proven ideas, such as semantic versioning, lock files, and signatures, without requiring any particular package manager. A package can still declare the `pip`, `npm`, or system packages it needs.
+
+## Works With Agent Plugins
+
+UAAPS is a functional superset of [Agent Plugins 1.1](spec/09-compatibility.md#agent-plugins-compatibility), not a competing format. A valid Agent Plugin is accepted as it is, with every file preserved. UAAPS adds the layers around it: registry identity, dependencies, a lock file, permissions, and signatures.
 
 ---
 
@@ -35,7 +47,7 @@ UAAPS is the open standard for packaging AI agent artifacts — analogous to Doc
 
 ## Current Version
 
-**0.9.0-draft** — See the [Changelog](changelog.md) for version history.
+**0.9.0-draft** — See the [Changelog](changelog.md) for version history. The specification is a draft, and the public registry and the [AAM](https://github.com/spazyCZ/agent-package-manager) reference client are in development.
 
 ---
 
