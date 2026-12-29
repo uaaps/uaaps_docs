@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- §13.13 Dependencies: the download cache key includes the source registry, so an archive or metadata from one registry is never used for another
+
+---
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added

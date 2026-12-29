@@ -251,7 +251,7 @@ Resolution proceeds through five named phases:
 
 **Phase 3: Resolve** — For each unresolved requirement, in topological order:
 
-  a. `fetch_versions` — Determine the dependency's source (§13.1), then query only that registry (or its cache) for all published, non-yanked versions.
+  a. `fetch_versions` — Determine the dependency's source (§13.1), then query only that registry (or the metadata cached from that registry, §13.13) for all published, non-yanked versions.
   b. `filter_by_constraint` — Discard versions not matching the constraint.
   c. `select_version` — Pick the highest compatible version using this priority:
      1. Locked version (from `package.agent.lock`, if not `--latest`)
@@ -610,14 +610,34 @@ Both `@myorg/code-review` and `@otherorg/code-review` can be installed simultane
 
 #### Shared Download Cache
 
-All install modes share a **download cache** at `~/.aam/cache/`. The cache stores downloaded `.aam` archives keyed by `package@version` + integrity hash. Packages are never re-downloaded if a valid cached copy exists.
+All install modes share a **download cache** at `~/.aam/cache/`. The cache stores downloaded `.aam` archives. Packages are never re-downloaded if a valid cached copy exists.
+
+The cache key of an archive MUST consist of these four values:
+
+| Part | Value |
+|------|-------|
+| Registry | Canonical base URL of the registry that is the dependency's source (§13.1), the same value as `source.registry` in the lock file (§13.3) |
+| Package | Full package name, including the scope |
+| Version | Exact version |
+| Integrity | `sha256` hash of the archive |
+
+- Tools MUST use a cached archive only for a dependency whose source is the registry in the cache key. The same `package@version` from another registry is a cache miss, even when the source is unreachable.
+- Tools that cache registry metadata, such as version lists and dist-tags, MUST keep it separate for each registry under the same rule.
+- To form the canonical base URL, tools MUST write the scheme and host in lowercase, remove a default port, and remove trailing slashes. The rest of the path is case-sensitive.
+- Credentials MUST NOT be part of the cache key or of any path in the cache.
+
+> **Security.** Without the registry in the key, an archive cached from a public registry can satisfy a request for a private package with the same name and version. That is the fallback that §13.1 forbids.
+
+The directory layout inside `cache/` is a local detail of the tool. The example below uses one directory per registry, named by the first 16 hexadecimal digits of the SHA-256 hash of its canonical base URL:
 
 ```
 ~/.aam/
 ├── cache/                                        # Shared download cache (all modes)
-│   ├── myorg--code-review-1.3.2-sha256-abc123.aam
-│   ├── otherorg--code-review-2.0.0-sha256-def456.aam
-│   └── testing-utils-2.4.0-sha256-ghi789.aam
+│   ├── 0da4f724463ac054/                         # https://pkg.myorg.internal/aam
+│   │   └── myorg--code-review-1.3.2-sha256-abc123.aam
+│   └── a001ebfa2df48a66/                         # https://aamregistry.io
+│       ├── otherorg--code-review-2.0.0-sha256-def456.aam
+│       └── testing-utils-2.4.0-sha256-ghi789.aam
 ├── packages/                                     # Global install root
 │   ├── myorg--code-review/                       # @myorg/code-review
 │   ├── otherorg--code-review/                    # @otherorg/code-review
@@ -626,7 +646,7 @@ All install modes share a **download cache** at `~/.aam/cache/`. The cache store
 └── config.yaml                                   # CLI configuration
 ```
 
-**Author collision rule**: The `@scope/name` → `scope--name` filesystem mapping (defined in §12.2) is the sole mechanism preventing collisions between same-named packages from different authors. Two packages that share a base name but differ in scope (`@myorg/code-review` and `@otherorg/code-review`) MUST be stored under distinct directory names (`myorg--code-review/` and `otherorg--code-review/` respectively) in both the cache and global packages directory. Implementations MUST NOT flatten scoped names to their bare base name in any install root.
+**Author collision rule**: The `@scope/name` → `scope--name` filesystem mapping (defined in §12.2) prevents collisions between same-named packages from different authors. The registry in the cache key separates packages with the same full name from different registries. Two packages that share a base name but differ in scope (`@myorg/code-review` and `@otherorg/code-review`) MUST be stored under distinct directory names (`myorg--code-review/` and `otherorg--code-review/` respectively) in both the cache and global packages directory. Implementations MUST NOT flatten scoped names to their bare base name in any install root.
 
 #### Cache Invalidation Rules
 
@@ -634,9 +654,9 @@ All install modes share a **download cache** at `~/.aam/cache/`. The cache store
 |---------|-----------|
 | Integrity hash mismatch | Cache entry is rejected; package re-downloaded |
 | `aam cache clean` | Entire cache cleared |
-| `aam cache clean <pkg>@<version>` | Single entry evicted |
+| `aam cache clean <pkg>@<version>` | Entries for that version evicted, from every registry |
 | `aam install --no-cache` | Cache bypassed for this run; result not cached |
-| Registry serves different bytes for same `name@version` | Client MUST treat this as an integrity violation and reject the artifact |
+| The same registry serves different bytes for same `name@version` | Client MUST treat this as an integrity violation and reject the artifact |
 
 Cached archives MUST be verified against their `sha256` integrity hash before extraction. A corrupted or tampered archive MUST be rejected and the cache entry evicted.
 
