@@ -44,10 +44,15 @@ Concrete usage examples...
 | `license` | `string` | No | agentskills.io | License identifier or filename |
 | `compatibility` | `string` | No | agentskills.io | Human-readable environment requirements, 1–500 characters. Tools MUST NOT resolve it. Machine-readable requirements belong in the manifest (§13.8). |
 | `metadata` | `map<str,str>` | No | agentskills.io | Extension key-value pairs |
-| `allowed-tools` | `string` | No | Extension | Space-delimited tool whitelist. Honored by Claude Code; has no documented effect on Cursor, Copilot, or Codex. |
+| `allowed-tools` | `string` | No | Extension | Space-delimited list of pre-approved tools, using the tool names in §6. It does not restrict other tools. Honored by Claude Code; has no documented effect on Cursor, Copilot, or Codex. |
 | `context` | `string` | No | Claude ext. (Inferred) | `"fork"` for isolated execution |
 | `agent` | `string` | No | Claude ext. (Inferred) | Sub-agent config name |
 | `disable-model-invocation` | `bool` | No | Claude ext. (Inferred) | Restrict to user-only invocation. Not confirmed in public Claude Code docs. |
+
+#### Pre-approved Tools
+
+- An entry MAY carry an argument pattern in parentheses, for example `Bash(git:*)`. The pattern syntax is platform-specific.
+- When a tool converts `allowed-tools` for a platform that cannot express the pattern, it MUST omit the entry with a warning. It MUST NOT approve the whole tool instead.
 
 ### Skill Directory
 

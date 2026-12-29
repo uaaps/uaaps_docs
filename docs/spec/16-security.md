@@ -2,7 +2,7 @@
 
 1. **Only install packages from trusted sources** — skills can execute code and access the filesystem.
 2. **Audit all scripts** before enabling — look for network calls, file access, and unexpected operations.
-3. **Use `allowed-tools`** to restrict skill capabilities where possible.
+3. **Keep `allowed-tools` minimal** — it pre-approves tools and does not restrict others. Use `permissions` (§17.1) to restrict a package.
 4. **Hook commands** run as the user — apply least-privilege principles.
 5. **MCP servers** SHOULD NOT expose secrets; use environment variable injection.
 6. **Package Contents**: Publishers SHOULD minimize archive contents with the `files` manifest field and review packlist warnings for likely-secret files before publishing.

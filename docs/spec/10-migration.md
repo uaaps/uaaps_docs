@@ -58,6 +58,10 @@ apply:
 
 In both cases, the importer MUST preserve the Markdown body after the frontmatter.
 
+#### Importing tool names
+
+Importers MUST convert the tool names of agents and hooks to UAAPS names (§6). For example, Copilot `tools: ["read", "search"]` becomes `tools: [Read, Grep, Glob]`.
+
 ---
 
 ### 11.1 Install Mode — Smooth Adoption Before Full Vendor Implementation
@@ -236,7 +240,7 @@ The Codex export tool MUST emit a `WARN` for each artifact or field that cannot 
 | Hook tests | Warn and omit. |
 | Package permissions | Warn if the package depends on host-enforced permissions not available in Codex native export. |
 | MCP server config without Codex metadata equivalent | Warn and omit direct conversion. |
-| Agent tool whitelist fields with no Codex equivalent | Warn and inline guidance only if safe. |
+| Agent `tools` allowlist | Warn that Codex does not enforce it (§6), and inline guidance only if safe. |
 | Any unknown vendor extension affecting runtime behavior | Warn and preserve only as reference metadata if possible. |
 
 Warnings MUST identify the source path and the reason the information could not be preserved exactly.

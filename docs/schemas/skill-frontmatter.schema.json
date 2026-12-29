@@ -33,7 +33,7 @@
       "additionalProperties": { "type": "string" }
     },
     "allowed-tools": {
-      "description": "Space-delimited list of pre-approved tools (experimental). Example: 'Read Grep Glob Bash'.",
+      "description": "Space-delimited list of pre-approved tools, using UAAPS tool names (§6) (experimental). Does not restrict other tools. Example: 'Read Grep Glob Bash'.",
       "type": "string"
     },
     "context": {

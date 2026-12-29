@@ -41,7 +41,7 @@
       "additionalProperties": false,
       "properties": {
         "matcher": {
-          "description": "Regex pattern to filter by tool name. Omit to match all tools.",
+          "description": "Regular expression that must match the whole UAAPS tool name (§6, §8). Omit to match all tools.",
           "type": "string"
         },
         "hooks": {
