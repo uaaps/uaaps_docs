@@ -126,11 +126,26 @@ An Agent Plugin (§10) declares hooks in `hooks.json` at its root. Tools MUST ac
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `matcher` | `string` | No | Regex pattern for filtering by tool name. |
+| `matcher` | `string` | No | Regular expression for the tool name (§6). See Tool Matchers below. |
 | `hooks[].type` | `string` | **Yes** | `"command"` or `"prompt"`. |
 | `hooks[].command` | `string` | For `command` | Shell command. Receives JSON on stdin. |
 | `hooks[].prompt` | `string` | For `prompt` | LLM prompt. `$ARGUMENTS` for input. |
 | `hooks[].timeout` | `number` | No | Timeout in seconds. |
+
+### Tool Matchers
+
+`matcher` applies to `pre-tool-use`, `permission-request`, and `post-tool-use`.
+
+- Tools MUST compare `matcher` with the UAAPS tool name (§6), not with the platform's own name.
+- The expression MUST match the whole name, as if written `^(?:matcher)$`. `Edit` does not match `NotebookEdit`.
+- An absent or empty `matcher`, or `*`, matches every tool.
+- A tool without a UAAPS name is compared by its platform name.
+- When tools convert a hook to a platform format, the converted matcher MUST fire for every call that the original matches. When it also fires for other calls, tools MUST emit a warning. For example, `Edit` becomes `Write` on Cursor and also fires for new files.
+- When the platform cannot fire the hook for a matched tool, tools MUST treat the hook as unsupported on that platform (§10).
+
+The payload of a running hook can contain the platform's own tool name. A script that reads `toolName` SHOULD accept the platform names in §6. Test fixtures use UAAPS names.
+
+> **Security.** A matcher filters by tool, not by effect. A hook on `Write|Edit` does not see a file changed by a `Bash` command.
 
 ### Hooks Directory
 

@@ -40,9 +40,9 @@
       "uniqueItems": true
     },
     "tools": {
-      "description": "Tool whitelist (platform-dependent). Restricts the agent to only these tools.",
+      "description": "Tool allowlist. Each entry is a UAAPS tool name (Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch, Agent, mcp__<server>__<tool>, mcp__<server>__*) or a platform-specific name. No argument patterns. An empty list means no tools. See §6.",
       "type": "array",
-      "items": { "type": "string" },
+      "items": { "type": "string", "pattern": "^[^\\s()]+$" },
       "uniqueItems": true
     },
     "parameters": {

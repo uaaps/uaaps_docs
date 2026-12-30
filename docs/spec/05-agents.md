@@ -31,11 +31,11 @@ skills:
 commands:
   - audit-finding                  # from this package
 
-# Tool access (platform-dependent)
+# Tool allowlist (see Tool Names)
 tools:
-  - file_read
-  - file_write
-  - shell
+  - Read
+  - Edit
+  - Bash
 
 # Behavioral parameters
 parameters:
@@ -77,7 +77,7 @@ Provide severity ratings (Critical/High/Medium/Low) with remediation.
 | `system_prompt` | `string` | **Yes** | Relative path to `system-prompt.md`. |
 | `skills` | `string[]` | No | Artifact references (see below) to the skills this agent activates. |
 | `commands` | `string[]` | No | Artifact references (see below) to the commands, including parameterized templates, this agent uses. |
-| `tools` | `string[]` | No | Tool whitelist (platform-dependent). |
+| `tools` | `string[]` | No | Tool allowlist. See Tool Names below. |
 | `parameters` | `map` | No | Behavioral parameters (temperature, style, etc.). |
 
 ### Artifact References
@@ -92,6 +92,66 @@ Entries in `skills` and `commands` MUST use one of these forms:
 - Tools MUST resolve references after package resolution, against the resolved package set.
 - A qualified reference resolves to the declared dependency including its source (§13.1).
 - An agent that references an optional dependency or an extra MUST degrade gracefully when that package is absent.
+
+### Tool Names
+
+UAAPS defines one set of tool names. Package authors SHOULD use these names in `tools` (this section), `allowed-tools` (§4), and hook `matcher` (§8). Names are case-sensitive. They match the names already used by the Agent Skills `allowed-tools` field.
+
+| Name | Capability |
+|------|------------|
+| `Read` | Read a file |
+| `Write` | Create or overwrite a file |
+| `Edit` | Change part of an existing file |
+| `Grep` | Search file contents |
+| `Glob` | Find files by name pattern |
+| `Bash` | Run a command in the platform's shell, including PowerShell |
+| `WebFetch` | Fetch a URL |
+| `WebSearch` | Search the web |
+| `Agent` | Start a sub-agent |
+| `mcp__<server>__<tool>` | One tool of the MCP server `<server>`, the key in `mcp/servers.json` (§9) |
+| `mcp__<server>__*` | All tools of that MCP server |
+
+#### The `tools` Allowlist
+
+| Situation | Behavior |
+|-----------|----------|
+| `tools` is absent | The agent gets the platform's default tools. |
+| `tools` has entries | The agent MUST NOT get a tool that no entry names. |
+| `tools` is an empty list | The agent MUST NOT get any tool. |
+| An entry is not in the table above | It is a platform-specific name. Platforms and tools that do not know it MUST ignore it with a warning. |
+
+- An entry is a name only. It MUST NOT carry an argument pattern such as `Bash(git:*)`. Command and path limits belong in `permissions` (§17.1).
+- Versions up to 0.9 used `file_read`, `file_write`, and `shell` in examples. Tools MUST read them as `Read`, as `Write` plus `Edit`, and as `Bash`, and SHOULD warn that they are deprecated.
+
+#### Platform Tool Names
+
+Checked against vendor documentation on 2026-12-29. ❌ means that the documentation names no equivalent.
+
+| UAAPS | Claude Code | Copilot agent `tools` | Copilot hooks | Cursor hooks | Codex hooks |
+|-------|-------------|-----------------------|---------------|--------------|-------------|
+| `Read` | `Read` | `read` | `view` | `Read` | ❌ |
+| `Write` | `Write` | `edit` | `create` | `Write` | `apply_patch` |
+| `Edit` | `Edit` | `edit` | `edit`, `str_replace_editor`, `apply_patch` | `Write` | `apply_patch` |
+| `Grep` | `Grep` | `search` | `grep`, `rg` | `Grep` | ❌ |
+| `Glob` | `Glob` | `search` | `glob` | ❌ | ❌ |
+| `Bash` | `Bash`, `PowerShell` | `execute` | `bash`, `powershell` | `Shell` | `Bash` |
+| `WebFetch` | `WebFetch` | `web` | `web_fetch` | `WebFetch` | ❌ |
+| `WebSearch` | `WebSearch` | `web` | `web_search` | `WebSearch` | ❌ Does not fire hooks |
+| `Agent` | `Agent` | `agent` | `task` | `Task` | `spawn_agent` |
+| `mcp__<server>__<tool>` | Same; `mcp__plugin_<plugin>_<server>__<tool>` for a server in a plugin | `<server>/<tool>` | Not verified | `MCP:<tool>` | Same |
+
+> **No agent allowlist.** Cursor and Codex document no tool list for a custom agent. Cursor has only `readonly`. Codex agents inherit the sandbox of the parent session.
+>
+> **Cursor source.** Cursor's documentation now redirects to the Grok Build documentation, which still describes `.cursor/` files. The Cursor column comes from there.
+
+#### Converting Tool Names
+
+- Tools MUST translate names with the table above when they build for a platform or install in its native format. The files in the package itself MUST stay unchanged.
+- When a platform name covers more than the requested tool, for example Copilot `edit` for `Write`, tools MUST emit a warning that names the added capability.
+- When an entry has no equivalent, tools MUST omit it with a warning.
+- Tools MUST NOT turn a declared `tools` list into an unrestricted agent. When no entry remains, they MUST write an empty list, or stop when the target reads an empty list as unrestricted.
+- When the target has no allowlist for agents, tools MUST emit a warning that the restriction is not enforced. For Cursor, tools SHOULD also set `readonly: true` when `tools` contains none of `Write`, `Edit`, and `Bash`.
+- On import, tools MUST replace a platform name with every UAAPS name that maps to it, and MUST keep a name without an equivalent unchanged.
 
 ### `system-prompt.md` Frontmatter Field Reference
 

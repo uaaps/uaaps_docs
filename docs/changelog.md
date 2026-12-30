@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- §6 Agents: one set of tool names, a mapping to platform names, and conversion rules
+- §8 Hooks: `matcher` semantics
+
+### Changed
+- §6 Agents: `file_read`, `file_write`, and `shell` are deprecated aliases of `Read`, `Write` plus `Edit`, and `Bash`
+- §4 Skills, §17 Security: `allowed-tools` pre-approves tools and does not restrict others
+
+---
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added
