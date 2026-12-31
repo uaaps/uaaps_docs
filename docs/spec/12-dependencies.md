@@ -128,6 +128,7 @@ A value in `dependencies`, `optionalDependencies`, `peerDependencies`, or the `d
 - The resolver MUST resolve each dependency only from its source. It MUST NOT fall back to another registry when the source has no such package or no matching version.
 - Transitive dependencies MUST follow the same rules, using the configuration of the consumer that runs the install.
 - Two dependencies with the same name from different sources in one package are an error (`UAAPS-E-REF-AMBIGUOUS`).
+- The same conflict between dependencies of different packages, including transitive ones, is an error (`UAAPS-E-DEP-SOURCE-CONFLICT`, §13.9).
 
 > **Security.** A fallback allows dependency confusion: a public package with the name of a private one is installed instead of it.
 
@@ -233,6 +234,7 @@ When dependency groups are selected during lock generation, the lock file SHOULD
 When extras are selected during lock generation, the lock file SHOULD record them in a top-level `selectedExtras` object so feature selections remain reproducible. When an extra contributes artifacts or permissions, the lock file SHOULD record those effective additions as derived install metadata.
 
 **Behavior**:
+- `resolved` is keyed by the full package name, including the scope. Each name MUST have exactly one source in a lock file (§13.9).
 - If `package.agent.lock` exists, install uses **locked versions** (reproducible builds).
 - `aam install` reads the lock file; `aam update` regenerates it.
 - Lock files SHOULD be committed to version control for deterministic environments.
@@ -263,11 +265,12 @@ Resolution proceeds through five named phases:
 **Phase 4: Validate**
 
   a. `detect_cycles` — The resolved graph MUST be acyclic. Circular dependencies are a fatal error.
-  b. `check_conflicts` — If two packages require incompatible versions of the same dependency, apply the conflict resolution strategy (see §13.9).
-  c. `check_peers` — Each `peerDependency` MUST be satisfied by the root package or an ancestor in the graph. Unmet peers produce a warning (or error with `--strict-peers`).
-  d. `check_system` — Run system dependency pre-flight checks for all resolved packages.
-  e. `check_references` — Resolve the artifact references of all agents (§6) against the resolved package set.
-  f. `check_components` — Check component requirements against the target platform (§10).
+  b. `check_sources` — All dependencies with the same package name MUST have the same source. A source conflict is a fatal error (see §13.9).
+  c. `check_conflicts` — If two packages require incompatible versions of the same dependency, apply the conflict resolution strategy (see §13.9).
+  d. `check_peers` — Each `peerDependency` MUST be satisfied by the root package or an ancestor in the graph. Unmet peers produce a warning (or error with `--strict-peers`).
+  e. `check_system` — Run system dependency pre-flight checks for all resolved packages.
+  f. `check_references` — Resolve the artifact references of all agents (§6) against the resolved package set.
+  g. `check_components` — Check component requirements against the target platform (§10).
 
 **Phase 5: Commit**
 
@@ -488,6 +491,34 @@ my-app
   }
 }
 ```
+
+#### Source Conflicts
+
+A **source conflict** exists when two packages depend on the same package name from different sources (§13.1):
+
+```
+my-app
+├── code-review@1.3.2
+│   └── git-utils@^1.0.0  →  https://aamregistry.io
+└── deployment@2.0.0
+    └── git-utils@^1.0.0  →  https://pkg.myorg.internal/aam   ← SOURCE CONFLICT
+```
+
+These are two different packages, even when their versions are compatible. A lock file has one entry for each package name, so it cannot record both.
+
+- Tools MUST fail with `UAAPS-E-DEP-SOURCE-CONFLICT` and MUST NOT select one of the sources. The failed install MUST NOT change the lock file or the install directory.
+- The rule covers every dependency that one lock file records: direct and transitive `dependencies`, `optionalDependencies`, and `peerDependencies`, selected groups and extras, all workspace members (§13.14), and all packages in a global install.
+- Tools MUST compare canonical registry base URLs, not registry ids. Two ids with the same URL are the same source.
+- The strategies for version conflicts MUST NOT be applied to a source conflict. An entry in `resolutions` sets a version, not a source.
+- The error MUST name the package, each source URL, and the dependency path from the root to each conflicting requirement. It MUST NOT show credentials.
+
+```
+UAAPS-E-DEP-SOURCE-CONFLICT: "git-utils" is required from two registries
+  https://aamregistry.io             my-app > code-review@1.3.2 > git-utils@^1.0.0
+  https://pkg.myorg.internal/aam     my-app > deployment@2.0.0 > git-utils@^1.0.0
+```
+
+To remove the conflict, use versions of the dependent packages that agree on the source, correct the registry configuration if it causes the difference, or publish one of the two packages under a different name or scope.
 
 #### Skill Name Conflicts
 
