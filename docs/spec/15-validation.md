@@ -11,7 +11,7 @@
 | Hook commands | MUST handle JSON on stdin |
 | File references | Forward slashes only, relative paths |
 | Dependency versions | Valid SemVer range syntax (`^`, `~`, `>=`, exact) |
-| Dependency source | Each dependency MUST have exactly one source (§13.1) |
+| Dependency source | Each dependency MUST have exactly one source (§13.1), and each package name MUST have exactly one source in the resolved graph (§13.9) |
 | Component requirements | `componentRequirements` keys MUST be component types and values MUST be `required` or `optional` |
 | Skill `compatibility` | String, 1–500 characters |
 | Dependency graph | MUST be acyclic — circular dependencies are an error |
@@ -43,12 +43,13 @@ Tools MUST use these codes for the conditions below.
 |------|----------|-----------|
 | `UAAPS-E-REF-MISSING` | error | An artifact reference does not resolve in the package or its declared dependencies. MUST NOT be raised for a qualified reference into an optional dependency that is not installed or an extra that is not selected. |
 | `UAAPS-E-REF-UNDECLARED` | error | A qualified reference names a package that is not declared in `dependencies`, `peerDependencies`, `optionalDependencies`, or the `dependencies` of an `extras` entry. |
-| `UAAPS-E-REF-AMBIGUOUS` | error | A bare name has no match in the same package and matches artifacts in two or more direct dependencies, or two dependencies have the same name and different sources. |
+| `UAAPS-E-REF-AMBIGUOUS` | error | A bare name has no match in the same package and matches artifacts in two or more direct dependencies, or two dependencies of one package have the same name and different sources. |
 | `UAAPS-W-REF-OPTIONAL` | warning | A qualified reference points into `optionalDependencies` or an `extras` dependency. |
 | `UAAPS-W-REF-IMPLICIT` | warning | A bare name resolved from a dependency and not from the same package. |
 | `UAAPS-E-SKILL-COMPAT-MAP` | warning in 0.9, then error | `compatibility` in `SKILL.md` is not a string (§13.8). |
 | `UAAPS-E-DEP-SOURCE-UNRESOLVED` | error | The source of a dependency cannot be determined: an unknown registry id, or no scope mapping and no default registry. |
 | `UAAPS-E-DEP-SOURCE-MISMATCH` | error | With `--frozen`, the locked `source.registry` differs from the source that the manifest and the configuration determine. |
+| `UAAPS-E-DEP-SOURCE-CONFLICT` | error | Dependencies of different packages in the resolved graph, including transitive ones, have the same package name and different sources (§13.9). |
 | `UAAPS-E-AP-INVALID` | error | `plugin.json` violates Agent Plugins in a way that Agent Plugins defines as fatal. |
 | `UAAPS-E-AP-CONFLICT` | error | `plugin.json` and `package.agent.json`, or `mcp.json` and `mcp/servers.json`, contradict each other (§9, §10). |
 | `UAAPS-W-AP-UNKNOWN-FIELD` | warning | `plugin.json` contains an unknown top-level field. |

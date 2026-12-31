@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- §13.9 Dependencies, §16 Validation: an install fails with `UAAPS-E-DEP-SOURCE-CONFLICT` when packages in the resolved graph require the same package name from different registries
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added

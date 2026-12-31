@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- §13.9 Dependencies, §16 Validation: an install fails with `UAAPS-E-DEP-SOURCE-CONFLICT` when packages in the resolved graph require the same package name from different registries
+
+---
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added
