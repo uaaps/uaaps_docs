@@ -161,6 +161,7 @@ A UAAPS manifest is OPTIONAL for an Agent Plugin. It MUST be `package.agent.json
 
 - The path `io.aamregistry/package.agent.json` is reserved for a future version. Tools MUST reject a package that contains it, and MUST NOT process the package as a plugin without a UAAPS manifest.
 - `skills` MUST be absent or resolve to `skills/`, and every path in `artifacts.skills` MUST resolve to an immediate subdirectory of `skills/`. Otherwise UAAPS tools and Agent Plugins clients load different skills.
+- An entry in `extras` MUST NOT list `skills` in its `artifacts`. Agent Plugins clients load every skill in `skills/`, so such a skill would be active without its extra. Extras MAY list `agents` and `commands`.
 - `hooks` and `mcp` MUST be absent, resolve to their default (§3), or resolve to a file inside `io.aamregistry/`. They name files in the UAAPS format and never replace `hooks.json` or `mcp.json` at the root.
 - `commands`, `agents`, and `rules` MAY name any directory in the package.
 

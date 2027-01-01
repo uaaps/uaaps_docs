@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Breaking:** §1, §12.2 names of packages, skills, commands, agents, and rules can start with a digit, and cannot end with `-` or contain `--`
-- §10 Compatibility: the UAAPS manifest of an Agent Plugin cannot move `skills`, and can move `hooks` and `mcp` only into `io.aamregistry/`
+- §10 Compatibility: the UAAPS manifest of an Agent Plugin cannot move `skills` or tie them to an extra, and can move `hooks` and `mcp` only into `io.aamregistry/`
 - §10 Compatibility: tools report unknown fields in `plugin.json` (was a recommendation)
 - §10, §12.1: the 50 MB archive limit also applies to an Agent Plugin, but not to an install from a local directory
 

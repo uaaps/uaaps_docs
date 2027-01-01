@@ -375,7 +375,7 @@ Each extra entry uses this shape:
 - Each extra MUST declare at least one of `dependencies`, `systemDependencies`, `artifacts`, or `permissions`.
 - Extras are part of the package's public install contract and MAY be selected by consumers as defined in §13.1.
 - When an extra declares `artifacts`, the package MUST declare the top-level `artifacts` registry explicitly. Extra-scoped artifact references MUST resolve by artifact `name` within that registry.
-- Non-referenced artifacts remain part of the base package. Artifacts referenced by an extra MUST be activated only when that extra is selected.
+- Non-referenced artifacts remain part of the base package. Artifacts referenced by an extra MUST be activated only when that extra is selected. In an Agent Plugin, an extra cannot reference skills (§10).
 - Extra-scoped permissions are additive to the root package's `permissions` declaration. They MUST use the same schema and enforcement model as top-level `permissions`.
 - Extras MUST NOT change manifest parsing semantics.
 
