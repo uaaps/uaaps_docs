@@ -7,7 +7,7 @@ The manifest is the **single required file**. It identifies the package and decl
 ```jsonc
 {
   // === REQUIRED ===
-  "name": "my-package",                        // [a-z0-9-] or @scope/name, max 64/130 chars
+  "name": "my-package",                        // [a-z0-9-] or @scope/name, max 64/130 chars, see §12.2
   "version": "1.0.0",                          // SemVer
 
   // === RECOMMENDED ===
@@ -315,6 +315,10 @@ The `files` field controls which paths are included when building a `.aam` archi
 - `files` entries MUST NOT use negated patterns (`!foo/**`).
 - `aam pkg pack` MUST fail if the computed packlist excludes a file referenced by the manifest or by a declared artifact.
 - If `files` is omitted, tools MUST use the default inclusion algorithm defined in §12.1.
+
+### Component Overrides
+
+The fields `skills`, `commands`, `agents`, `rules`, `hooks`, and `mcp` replace the default location of a component. In an Agent Plugin, `skills`, `hooks`, and `mcp` are restricted (§10).
 
 ### Component Requirements
 

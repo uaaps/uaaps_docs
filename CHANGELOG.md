@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- §10 Compatibility: component locations of an Agent Plugin with and without a UAAPS manifest; `io.aamregistry/package.agent.json` as the recommended manifest location
+
+### Changed
+- **Breaking:** §1, §12.2 names of packages, skills, commands, agents, and rules can start with a digit, and cannot end with `-` or contain `--`
+- §10 Compatibility: the UAAPS manifest of an Agent Plugin cannot move `skills`, and can move `hooks` and `mcp` only into `io.aamregistry/`
+- §10 Compatibility: tools report unknown fields in `plugin.json` (was a recommendation)
+- §10, §12.1: the 50 MB archive limit also applies to an Agent Plugin, but not to an install from a local directory
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added

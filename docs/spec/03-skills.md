@@ -39,7 +39,7 @@ Concrete usage examples...
 
 | Field | Type | Required | Standard | Description |
 |-------|------|----------|----------|-------------|
-| `name` | `string` | **Yes** | agentskills.io | `[a-z0-9-]`, max 64 chars |
+| `name` | `string` | **Yes** | agentskills.io | `[a-z0-9-]`, max 64 chars. MUST NOT start or end with `-` or contain `--`. |
 | `description` | `string` | **Yes** | agentskills.io | What + When. Max 1024 chars. |
 | `license` | `string` | No | agentskills.io | License identifier or filename |
 | `compatibility` | `string` | No | agentskills.io | Human-readable environment requirements, 1–500 characters. Tools MUST NOT resolve it. Machine-readable requirements belong in the manifest (§13.8). |

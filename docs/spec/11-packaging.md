@@ -52,7 +52,7 @@ my-package-1.0.0.aam   # produced by: aam pkg pack
 ```
 
 **Archive constraints:**
-- Maximum size: **50 MB**
+- Maximum size: **50 MB**, also for an Agent Plugin (§10)
 - MUST contain `package.agent.json` at root, or `plugin.json` when the package is an Agent Plugin (§10)
 - No symlinks outside the package directory
 - No absolute paths
@@ -108,9 +108,9 @@ Following npm convention, packages support a `@scope/name` format for namespacin
 | Scoped | `@myorg/code-review` | Organization packages |
 
 **Name rules:**
-- Unscoped: `[a-z0-9-]`, max 64 chars
+- Unscoped: `[a-z0-9-]`, max 64 chars. MUST start and end with a letter or digit and MUST NOT contain `--`.
 - Scope: `@[a-z0-9][a-z0-9_-]{0,63}`
-- Full scoped name: max 130 chars
+- Full scoped name: max 130 chars. The part after `/` follows the rules for an unscoped name.
 
 **Filesystem mapping** — the `@scope/name` format is converted using double-hyphen:
 
@@ -119,7 +119,7 @@ Following npm convention, packages support a `@scope/name` format for namespacin
 | `code-review` | `code-review` |
 | `@myorg/code-review` | `myorg--code-review` |
 
-The `--` separator is reversible and unambiguous because valid name segments cannot start with hyphens.
+The mapping is reversible because an unscoped name cannot contain `--` or start with a hyphen. A filesystem name without `--` is unscoped. In any other, the last `--` separates the scope from the name.
 
 #### Registry Identity of an Agent Plugin
 

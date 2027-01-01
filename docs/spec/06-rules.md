@@ -819,7 +819,7 @@ AGENTS.md is an open standard originally introduced by OpenAI for Codex and adop
 
 A valid UARS file MUST satisfy:
 
-1. `name` is present, non-empty, and matches `^[a-z0-9][a-z0-9-]*$`
+1. `name` is present, non-empty, and matches `^[a-z0-9]+(-[a-z0-9]+)*$`, max 64 characters
 2. `description` is present and non-empty
 3. `apply.mode` is one of `always | intelligent | files | manual`
 4. If `apply.mode` is `files`, at least one entry in `apply.globs` must exist
