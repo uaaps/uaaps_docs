@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- §10 Compatibility: component locations of an Agent Plugin with and without a UAAPS manifest; `io.aamregistry/package.agent.json` as the recommended manifest location
+- §10 Compatibility: component locations of an Agent Plugin with and without a UAAPS manifest; files that UAAPS does not load are still reported for review
+- §10 Compatibility: `io.aamregistry/package.agent.json` is reserved
 
 ### Changed
 - **Breaking:** §1, §12.2 names of packages, skills, commands, agents, and rules can start with a digit, and cannot end with `-` or contain `--`

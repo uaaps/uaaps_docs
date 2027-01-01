@@ -141,10 +141,12 @@ Agent Plugins fixes the location of each component type. A file at any other loc
 | Location in an Agent Plugin | Without a UAAPS manifest | With a UAAPS manifest |
 |-----------------------------|--------------------------|-----------------------|
 | `skills/<name>/SKILL.md`, `mcp.json`, `hooks.json` | Loaded as defined by Agent Plugins | Loaded as defined by Agent Plugins |
-| `hooks/hooks.json`, `mcp/servers.json`, `commands/`, `agents/`, `rules/` | MUST NOT be loaded or validated as UAAPS components | Loaded as UAAPS components, from these locations or the ones the manifest names |
+| `hooks/hooks.json`, `mcp/servers.json`, `commands/`, `agents/`, `rules/` | MUST NOT be loaded as UAAPS components. A file that is not valid in the UAAPS format MUST NOT cause the plugin to be rejected | Loaded as UAAPS components, from these locations or the ones the manifest names |
 
-- Tools SHOULD report the UAAPS locations that they ignore in a plugin without a UAAPS manifest.
 - The check of component requirements covers only the components that are loaded.
+- These rules limit loading, not security inspection. A registry or tool that presents a package for review or approval MUST report every file that it recognizes as executable or loadable by any client, including one that UAAPS does not load, and MUST make its content available to the reviewer.
+
+> **Security.** Another client can run a file that UAAPS ignores. For example, a client with its own plugin format can load `hooks/hooks.json` from its default location. A reviewer who does not see that hook approves code without knowing it.
 
 #### Size Limit
 
@@ -155,18 +157,12 @@ Agent Plugins defines no maximum size. The archive limit in §12.1 still applies
 
 #### Plugins With a UAAPS Manifest
 
-A UAAPS manifest is OPTIONAL for an Agent Plugin. It MUST be in one of these locations:
+A UAAPS manifest is OPTIONAL for an Agent Plugin. It MUST be `package.agent.json` at the package root. It is a separate manifest and not an Agent Plugins extension, and Agent Plugins clients ignore it.
 
-| Location | Use |
-|----------|-----|
-| `io.aamregistry/package.agent.json` | RECOMMENDED. Follows the Agent Plugins rule that extension files belong in a directory named for their namespace. |
-| `package.agent.json` at the root | Permitted. Agent Plugins clients ignore the file. |
-
-- Tools MUST recognize both locations. A plugin that contains both files is an error (`UAAPS-E-AP-CONFLICT`).
-- Paths in the manifest are relative to the package root in both cases.
+- The path `io.aamregistry/package.agent.json` is reserved for a future version. Tools MUST reject a package that contains it, and MUST NOT process the package as a plugin without a UAAPS manifest.
 - `skills` MUST be absent or resolve to `skills/`, and every path in `artifacts.skills` MUST resolve to an immediate subdirectory of `skills/`. Otherwise UAAPS tools and Agent Plugins clients load different skills.
 - `hooks` and `mcp` MUST be absent, resolve to their default (§3), or resolve to a file inside `io.aamregistry/`. They name files in the UAAPS format and never replace `hooks.json` or `mcp.json` at the root.
-- `commands`, `agents`, and `rules` MAY name any directory in the package. `io.aamregistry/` is RECOMMENDED.
+- `commands`, `agents`, and `rules` MAY name any directory in the package.
 
 When both manifests exist:
 
