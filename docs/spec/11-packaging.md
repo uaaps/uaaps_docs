@@ -441,6 +441,7 @@ Registries MUST use the following machine-readable error codes in the `error.cod
 | `MANIFEST_INVALID` | `422` | Manifest failed schema validation |
 | `SIGNATURE_NOT_FOUND` | `404` | The version exists and has no signature |
 | `SIGNATURE_INVALID` | `400` | Package signature verification failed |
+| `SIGNATURE_REQUIRED` | `403` | The registry requires a signature to publish this package, and the upload has none (§14.3) |
 | `SIGNER_NOT_ALLOWED` | `403` | The signature is valid, but the registry does not allow this signer to publish the package (§14.3) |
 | `TAG_NOT_FOUND` | `404` | Dist-tag does not exist |
 | `UNAUTHORIZED` | `401` | Authentication required |

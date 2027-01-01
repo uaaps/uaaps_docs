@@ -57,14 +57,14 @@ security:
 |-------|------|----------|-------------|
 | `require_signature` | `boolean` | No | Default `false`. When `true`, every package MUST have a valid signature from a trusted signer. |
 | `on_signature_failure` | `string` | No | `error` (default) or `warn`. This enumeration is **closed** (§1). |
-| `trusted_identities[].packages` | `string[]` | **Yes** | Packages that this identity is trusted to sign. |
-| `trusted_identities[].issuer` | `string` | **Yes** | URL of the OIDC issuer that authenticated the signer. |
+| `trusted_identities[].packages` | `string[]` | **Yes** | Packages that this identity is trusted to sign. MUST NOT be empty. |
+| `trusted_identities[].issuer` | `string` | **Yes** | URL of the OIDC issuer that authenticated the signer. MUST use `https`. |
 | `trusted_identities[].identity` | `string` | **Yes** | Signer identity in the certificate: an email address or a CI workflow URI. |
 | `trusted_identities[].source_repository` | `string` | No | URL of the source repository. Needed when a shared workflow signs the package. |
-| `trusted_keys[].packages` | `string[]` | **Yes** | Packages that this key is trusted to sign. |
+| `trusted_keys[].packages` | `string[]` | **Yes** | Packages that this key is trusted to sign. MUST NOT be empty. |
 | `trusted_keys[].fingerprint` | `string` | **Yes** | Full primary key fingerprint, 40 or 64 hexadecimal digits. Short key IDs MUST be rejected. |
 
-An entry that lacks a field marked **Yes** above, or that is a plain string as in UAAPS 0.9 and earlier, is a configuration error (`UAAPS-E-SIG-POLICY`). Tools MUST stop the install and MUST NOT guess the missing value.
+An entry that lacks a field marked **Yes** above, has an invalid field value, or is a plain string as in UAAPS 0.9 and earlier, is a configuration error (`UAAPS-E-SIG-POLICY`). Tools MUST stop the install and MUST NOT guess the missing value.
 
 Unknown fields in `security`, other than `x-*`, and in its entries are also `UAAPS-E-SIG-POLICY`. A misspelled field could otherwise turn off a check without notice. The forward-compatibility rules in §1 apply to packages, not to this policy.
 
@@ -75,15 +75,15 @@ Unknown fields in `security`, other than `x-*`, and in its entries are also `UAA
 - A signer MUST NOT be trusted for a package that its entry does not match.
 - A registry attestation (§14.1) identifies the registry, not the author. It MUST NOT satisfy a binding.
 
-A registry MAY also bind a package to the signers that are allowed to publish it. A registry that does so MUST reject a publish by any other signer with `SIGNER_NOT_ALLOWED` (§12.6). This check does not replace the consumer's policy, because a compromised registry can bypass it.
+A registry MAY also bind a package to the signers that are allowed to publish it. A registry that does so MUST require a valid signature on every publish of that package. It MUST reject an unsigned publish with `SIGNATURE_REQUIRED` and a publish by any other signer with `SIGNER_NOT_ALLOWED` (§12.6). This check does not replace the consumer's policy, because a compromised registry can bypass it.
 
 #### Identity Matching
 
 - The OIDC issuer recorded in the certificate MUST equal `issuer` exactly. This is not the X.509 Issuer field, which names the certificate authority. An identity without its issuer is ambiguous: different issuers can assert the same email address.
 - `identity` MUST match the whole identity in the certificate, case-sensitively. `*` matches any sequence of characters except `/` and `@`.
-- When the certificate identity is a CI workflow URI, the certificate MUST name a source repository. Otherwise the signer does not match.
-- The workflow URI is the workflow file that signed. A reusable workflow can belong to a different repository than the package, and other projects can call the same workflow. When the certificate identity does not start with the URL of the source repository followed by `/`, the signer matches only if `source_repository` is set.
-- When `source_repository` is set, it MUST equal the source repository in the certificate exactly. A certificate that names no source repository does not match.
+- When the certificate identity is a CI workflow URI, the certificate MUST name a source repository. Otherwise tools MUST NOT accept the signer.
+- The workflow URI is the workflow file that signed. A reusable workflow can belong to a different repository than the package, and other projects can call the same workflow. When the certificate identity does not start with the URL of the source repository followed by `/`, tools MUST NOT accept the signer unless `source_repository` is set.
+- When `source_repository` is set, it MUST equal the source repository in the certificate exactly.
 
 | Value in a Sigstore certificate | Location |
 |---------------------------------|----------|
@@ -134,7 +134,7 @@ The registry name of an Agent Plugin is assigned at import (§12.2) and can diff
 | The signed files state a valid SemVer version | It MUST equal the resolved version. |
 | The signed files state no valid SemVer version | The version is not verified. |
 
-The registry name can be one that the publisher chose and that does not match the signed name, and a plugin can omit its version. The signature then does not cover the registry name or version, and a registry could serve another or an older plugin of the same signer. Check 3 therefore fails with `UAAPS-E-SIG-INVALID` if the package is bound or a signature is required. Otherwise tools MUST install the package and report the name or version as not verified. A signed version that differs from the resolved one always fails.
+The registry name can be one that the publisher chose and that does not match the signed name, and a plugin can omit its version. The signature then does not cover the registry name or version, and a registry could serve another or an older plugin of the same signer. Check 3 therefore fails with `UAAPS-E-SIG-INVALID` if the package is bound or a signature is required. Otherwise this alone is not a failure, and tools MUST report the name or version as not verified. All other failures still apply: an invalid signature or a signed version that differs from the resolved one always fails.
 
 #### Failure Handling
 

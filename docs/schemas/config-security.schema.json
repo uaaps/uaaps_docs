@@ -72,7 +72,7 @@
           "fingerprint": {
             "description": "Full primary key fingerprint.",
             "type": "string",
-            "pattern": "^([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+            "pattern": "^(?!.*\\n)([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
           }
         },
         "additionalProperties": false
@@ -104,7 +104,7 @@
       "minItems": 1,
       "items": {
         "type": "string",
-        "pattern": "^(@[a-z0-9][a-z0-9_-]{0,63}/)?(?=[a-z0-9-]{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$|^@[a-z0-9][a-z0-9_-]{0,63}/\\*$"
+        "pattern": "^(?!.*\\n)((@[a-z0-9][a-z0-9_-]{0,63}/)?(?=[a-z0-9-]{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$|@[a-z0-9][a-z0-9_-]{0,63}/\\*)$"
       }
     }
   },

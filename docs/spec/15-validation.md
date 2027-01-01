@@ -50,8 +50,8 @@ Tools MUST use these codes for the conditions below. With `on_signature_failure:
 | `UAAPS-E-SKILL-COMPAT-MAP` | warning in 0.9, then error | `compatibility` in `SKILL.md` is not a string (§13.8). |
 | `UAAPS-E-DEP-SOURCE-UNRESOLVED` | error | The source of a dependency cannot be determined: an unknown registry id, or no scope mapping and no default registry. |
 | `UAAPS-E-DEP-SOURCE-MISMATCH` | error | With `--frozen`, the locked `source.registry` differs from the source that the manifest and the configuration determine. |
-| `UAAPS-E-SIG-INVALID` | error | A package signature is invalid or cannot be verified, or the signed name or version differs from the resolved package (§14.3). |
-| `UAAPS-E-SIG-UNTRUSTED` | error | The signature is valid, but the policy does not trust its signer for this package (§14.3). |
+| `UAAPS-E-SIG-INVALID` | error | A package signature is invalid or cannot be verified, or the signed name or version differs from the resolved package. MUST NOT be raised only because the name or version of an Agent Plugin is not verified, when the package is not bound and no signature is required (§14.3). |
+| `UAAPS-E-SIG-UNTRUSTED` | error | The signature is valid, but the policy does not trust its signer for this package, and the package is bound or a signature is required (§14.3). |
 | `UAAPS-E-SIG-MISSING` | error | A package has no signature, and the policy binds it to a signer or requires a signature (§14.3). |
 | `UAAPS-E-SIG-POLICY` | error | The signature verification policy in the configuration is not valid (§14.3). |
 | `UAAPS-E-AP-INVALID` | error | `plugin.json` violates Agent Plugins in a way that Agent Plugins defines as fatal. |
