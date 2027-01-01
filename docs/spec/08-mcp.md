@@ -36,7 +36,8 @@ An Agent Plugin (§10) declares servers in `mcp.json` at its root, under the key
 
 - Tools MUST NOT expand variables in `url` or `headers` of an `mcp.json` server.
 - Tools MUST NOT write a resolved secret or input value into an `mcp.json` file they generate.
-- When a package contains both `mcp.json` and `mcp/servers.json`, both apply. The same server name in both files is an error (`UAAPS-E-AP-CONFLICT`).
+- An Agent Plugin with a UAAPS manifest can also have a UAAPS server file: `mcp/servers.json`, or the file that `mcp` names (§10). Both files then apply, and the same server name in both is an error (`UAAPS-E-AP-CONFLICT`).
+- Without a UAAPS manifest, only `mcp.json` applies.
 
 ### Platform Mapping
 

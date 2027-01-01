@@ -148,7 +148,7 @@ command-name     = identifier
 agent-name       = identifier
 rule-name        = identifier
 identifier       = ( LOWER / DIGIT ) *( [ "-" ] ( LOWER / DIGIT ) )
-                   ; 1 to 64 characters, no "--", no "-" at the start or end
+                   ; no "--", no "-" at the start or end
 
 ; === Qualified (namespaced) references ===
 skill-ref        = [ package-name ":" ] skill-name
@@ -199,4 +199,4 @@ ALPHA            = %x41-5A / %x61-7A        ; A-Z / a-z
 SP               = %x20                      ; space
 ```
 
-All identifiers in this specification (package names, skill names, command names, etc.) MUST conform to the `identifier` production unless otherwise noted. The `package-name` production allows the additional `@scope/` prefix for scoped packages.
+All identifiers in this specification (package names, skill names, command names, etc.) MUST conform to the `identifier` production unless otherwise noted. An `identifier` MUST NOT be longer than 64 characters; this limit applies in addition to the grammar. The `package-name` production allows the additional `@scope/` prefix for scoped packages.
