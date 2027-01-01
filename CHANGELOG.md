@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- §14.3 Signing: a trusted signer is bound to the packages it is allowed to sign; rules for identity matching, signature verification, and combining global and project configuration
+- §16 Validation: diagnostic codes `UAAPS-E-SIG-INVALID`, `UAAPS-E-SIG-UNTRUSTED`, `UAAPS-E-SIG-MISSING`, and `UAAPS-E-SIG-POLICY`
+- §12.5, §14.3: location of signatures in a filesystem registry and next to a local archive
+- §12.6 Packaging: registry error codes `SIGNER_NOT_ALLOWED`, `SIGNATURE_REQUIRED`, and `SIGNATURE_NOT_FOUND`
+- Schema `config-security.schema.json` for the `security` block of `config.yaml`
+
+### Changed
+- **Breaking:** §14.3 `trusted_identities` and `trusted_keys` entries are objects; an identity requires its OIDC `issuer`
+- **Breaking:** §14.3 `on_signature_failure` defaults to `error` instead of `warn`
+- **Breaking:** §12.6 `SIGNATURE_INVALID` uses HTTP status `400` instead of `403`
+
+### Removed
+- **Breaking:** §14.3 the value `ignore` of `on_signature_failure`
+
 ## [0.9.0-draft] — 2026-12-28
 
 ### Added

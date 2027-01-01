@@ -190,12 +190,13 @@ This section identifies the primary threat actors, attack surfaces, and mitigati
 | Malicious package author | Permissions restrict what a package can do | §17.1 Permissions Model |
 | Malicious package author | Code review before install | `aam validate`, `aam audit` |
 | Compromised registry | Checksum verification on every install | §14.4 Lock File Integrity |
-| Compromised registry | Signature verification (Sigstore/GPG) | §14.1–§14.3 Signing |
+| Compromised registry | Signature verification (Sigstore/GPG) against the signer that the consumer binds to the package | §14.1–§14.3 Signing |
 | Compromised registry | Provenance attestation (SLSA L2+) | §14.5 Provenance |
 | Dependency confusion | Scoped package names (`@org/name`) | §12.2 Scoped Names |
 | Dependency confusion | Policy gates restrict allowed scopes | §15.1 Policy Gates |
 | MITM | HTTPS-only registry transport | §12.6 HTTP Registry Protocol |
 | MITM | Lock file integrity hashes | §14.4 Lock File Integrity |
+| Compromised maintainer | A stolen registry token alone cannot publish an accepted version of a bound package | §14.3 Package Binding |
 | Compromised maintainer | Yank + deprecation (but no unpublish) | §12.7 Package Lifecycle |
 | Compromised maintainer | Approval workflows before publish | §15.2 Approval Workflows |
 | Typosquatting | Registry-side name similarity checks | Registry implementation (out of scope) |
