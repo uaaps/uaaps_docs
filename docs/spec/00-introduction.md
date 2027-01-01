@@ -138,7 +138,7 @@ The following ABNF grammar (per [RFC 5234](https://www.rfc-editor.org/rfc/rfc523
 ```abnf
 ; === Package naming ===
 package-name     = unscoped-name / scoped-name
-unscoped-name    = LOWER 0*63( LOWER / DIGIT / "-" )
+unscoped-name    = identifier
 scoped-name      = "@" scope "/" unscoped-name
 scope            = ( LOWER / DIGIT ) 0*63( LOWER / DIGIT / "_" / "-" )
 
@@ -147,7 +147,8 @@ skill-name       = identifier
 command-name     = identifier
 agent-name       = identifier
 rule-name        = identifier
-identifier       = LOWER 0*63( LOWER / DIGIT / "-" )
+identifier       = ( LOWER / DIGIT ) *( [ "-" ] ( LOWER / DIGIT ) )
+                   ; no "--", no "-" at the start or end
 
 ; === Qualified (namespaced) references ===
 skill-ref        = [ package-name ":" ] skill-name
@@ -188,6 +189,7 @@ vendor-id        = 1*32( LOWER / DIGIT / "-" )
 fs-name          = unscoped-name / scope-fs-name
 scope-fs-name    = scope "--" unscoped-name
                    ; @myorg/code-review → myorg--code-review
+                   ; the last "--" separates the scope from the name
 
 ; === Core character classes ===
 LOWER            = %x61-7A                   ; a-z
@@ -197,4 +199,4 @@ ALPHA            = %x41-5A / %x61-7A        ; A-Z / a-z
 SP               = %x20                      ; space
 ```
 
-All identifiers in this specification (package names, skill names, command names, etc.) MUST conform to the `identifier` production unless otherwise noted. The `package-name` production allows the additional `@scope/` prefix for scoped packages.
+All identifiers in this specification (package names, skill names, command names, etc.) MUST conform to the `identifier` production unless otherwise noted. An `identifier` MUST NOT be longer than 64 characters; this limit applies in addition to the grammar. The `package-name` production allows the additional `@scope/` prefix for scoped packages.

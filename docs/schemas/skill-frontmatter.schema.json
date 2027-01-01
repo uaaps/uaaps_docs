@@ -10,7 +10,7 @@
     "name": {
       "description": "Skill identifier. [a-z0-9-], max 64 chars. Used for namespaced references (package:skill-name).",
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+      "pattern": "^(?=[a-z0-9-]{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "description": {
       "description": "What the skill does and WHEN to invoke it. Max 1024 chars. This is loaded at metadata phase (phase 1) — make it precise.",

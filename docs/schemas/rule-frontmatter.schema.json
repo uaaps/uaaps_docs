@@ -10,7 +10,7 @@
     "name": {
       "description": "Unique slug identifier for the rule (e.g. 'python-standards'). MUST be unique within the package.",
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$"
+      "pattern": "^(?=[a-z0-9-]{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "version": {
       "description": "Semver version string for the rule. Defaults to '1.0.0' when omitted.",

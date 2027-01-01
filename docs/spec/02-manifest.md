@@ -7,7 +7,7 @@ The manifest is the **single required file**. It identifies the package and decl
 ```jsonc
 {
   // === REQUIRED ===
-  "name": "my-package",                        // [a-z0-9-] or @scope/name, max 64/130 chars
+  "name": "my-package",                        // [a-z0-9-] or @scope/name, max 64/130 chars, see §12.2
   "version": "1.0.0",                          // SemVer
 
   // === RECOMMENDED ===
@@ -316,6 +316,10 @@ The `files` field controls which paths are included when building a `.aam` archi
 - `aam pkg pack` MUST fail if the computed packlist excludes a file referenced by the manifest or by a declared artifact.
 - If `files` is omitted, tools MUST use the default inclusion algorithm defined in §12.1.
 
+### Component Overrides
+
+The fields `skills`, `commands`, `agents`, `rules`, `hooks`, and `mcp` replace the default location of a component. In an Agent Plugin, `skills`, `hooks`, and `mcp` are restricted (§10).
+
 ### Component Requirements
 
 | Field | Type | Required | Description |
@@ -371,7 +375,7 @@ Each extra entry uses this shape:
 - Each extra MUST declare at least one of `dependencies`, `systemDependencies`, `artifacts`, or `permissions`.
 - Extras are part of the package's public install contract and MAY be selected by consumers as defined in §13.1.
 - When an extra declares `artifacts`, the package MUST declare the top-level `artifacts` registry explicitly. Extra-scoped artifact references MUST resolve by artifact `name` within that registry.
-- Non-referenced artifacts remain part of the base package. Artifacts referenced by an extra MUST be activated only when that extra is selected.
+- Non-referenced artifacts remain part of the base package. Artifacts referenced by an extra MUST be activated only when that extra is selected. In an Agent Plugin, an extra cannot reference skills (§10).
 - Extra-scoped permissions are additive to the root package's `permissions` declaration. They MUST use the same schema and enforcement model as top-level `permissions`.
 - Extras MUST NOT change manifest parsing semantics.
 

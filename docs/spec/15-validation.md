@@ -2,7 +2,7 @@
 
 | Rule | Constraint |
 |------|-----------|
-| Package `name` | `[a-z0-9-]` max 64 chars, or scoped `@scope/name` max 130 chars |
+| Package `name` | `[a-z0-9-]` max 64 chars, or scoped `@scope/name` max 130 chars. The unscoped name, or the part after `/`, MUST NOT start or end with `-` or contain `--` (§12.2) |
 | Package `version` | Valid SemVer 2.0 |
 | Skill `description` | Max 1024 chars, MUST describe WHAT + WHEN |
 | SKILL.md body | RECOMMENDED < 5,000 tokens / 500 lines |
@@ -50,7 +50,7 @@ Tools MUST use these codes for the conditions below.
 | `UAAPS-E-DEP-SOURCE-UNRESOLVED` | error | The source of a dependency cannot be determined: an unknown registry id, or no scope mapping and no default registry. |
 | `UAAPS-E-DEP-SOURCE-MISMATCH` | error | With `--frozen`, the locked `source.registry` differs from the source that the manifest and the configuration determine. |
 | `UAAPS-E-AP-INVALID` | error | `plugin.json` violates Agent Plugins in a way that Agent Plugins defines as fatal. |
-| `UAAPS-E-AP-CONFLICT` | error | `plugin.json` and `package.agent.json`, or `mcp.json` and `mcp/servers.json`, contradict each other (§9, §10). |
+| `UAAPS-E-AP-CONFLICT` | error | `plugin.json` and `package.agent.json`, or `mcp.json` and the loaded UAAPS server file, contradict each other, or the UAAPS manifest of an Agent Plugin breaks a location rule (§9, §10). |
 | `UAAPS-W-AP-UNKNOWN-FIELD` | warning | `plugin.json` contains an unknown top-level field. |
 | `UAAPS-W-AP-COMPONENT` | warning | A component file, server, or handler of an Agent Plugin is invalid, and Agent Plugins clients skip it. |
 | `UAAPS-E-CAPABILITY-REQUIRED` | error | The target platform lacks a `required` component (§10). |

@@ -127,23 +127,53 @@ UAAPS is a functional superset of [Agent Plugins 1.1](https://github.com/agentpl
 
 #### Import
 
-- Tools MUST accept every plugin that satisfies the declared Agent Plugins version, including one without `version` or with `.` in `name`.
+- Tools MUST accept every plugin that satisfies the declared Agent Plugins version, including one without `version` or with `.` in `name`. The archive size limit is an exception (see Size Limit below).
 - Tools MUST reject a plugin that Agent Plugins requires a client to reject (`UAAPS-E-AP-INVALID`).
 - Tools and registries MUST preserve every file of the plugin byte for byte. They MUST NOT rewrite, reformat, rename, or remove any of them.
-- Tools MUST preserve unknown top-level fields and all members of `extensions`, and SHOULD report unknown top-level fields.
+- Tools MUST preserve unknown top-level fields and all members of `extensions`, and MUST report unknown top-level fields (`UAAPS-W-AP-UNKNOWN-FIELD`).
 - Tools MUST enforce the Agent Plugins path containment rules before they read or extract any file.
 - An Agent Plugin MUST NOT need a UAAPS runtime on a platform that supports Agent Plugins and every component in the plugin.
 
+#### Component Locations
+
+Agent Plugins fixes the location of each component type. A file at any other location has no meaning for an Agent Plugins client, so a valid plugin can contain, for example, a `hooks/hooks.json` in the format of another client.
+
+| Location in an Agent Plugin | Without a UAAPS manifest | With a UAAPS manifest |
+|-----------------------------|--------------------------|-----------------------|
+| `skills/<name>/SKILL.md`, `mcp.json`, `hooks.json` | Loaded as defined by Agent Plugins | Loaded as defined by Agent Plugins |
+| `hooks/hooks.json`, `mcp/servers.json`, `commands/`, `agents/`, `rules/` | MUST NOT be loaded as UAAPS components. A file that is not valid in the UAAPS format MUST NOT cause the plugin to be rejected | Loaded as UAAPS components, from these locations or the ones the manifest names |
+
+- The check of component requirements covers only the components that are loaded.
+- These rules limit loading, not security inspection. A registry or tool that presents a package for review or approval MUST report every file that it recognizes as executable or loadable by any client, including one that UAAPS does not load, and MUST make its content available to the reviewer.
+
+> **Security.** Another client can run a file that UAAPS ignores. For example, a client with its own plugin format can load `hooks/hooks.json` from its default location. A reviewer who does not see that hook approves code without knowing it.
+
+#### Size Limit
+
+Agent Plugins defines no maximum size. The archive limit in §12.1 still applies when an Agent Plugin is packed or published.
+
+- Tools MUST reject a larger archive with an error that names the limit. They MUST NOT omit files to meet it.
+- Tools MUST NOT apply the limit to a plugin that they install from a local directory.
+
 #### Plugins With a UAAPS Manifest
 
-`package.agent.json` is OPTIONAL for an Agent Plugin. When both manifests exist:
+A UAAPS manifest is OPTIONAL for an Agent Plugin. It MUST be `package.agent.json` at the package root. It is a separate manifest and not an Agent Plugins extension, and Agent Plugins clients ignore it.
+
+- The path `io.aamregistry/package.agent.json` is reserved for a future version. Tools MUST reject a package that contains it, and MUST NOT process the package as a plugin without a UAAPS manifest.
+- `skills` MUST be absent or resolve to `skills/`, and every path in `artifacts.skills` MUST resolve to an immediate subdirectory of `skills/`. Otherwise UAAPS tools and Agent Plugins clients load different skills.
+- An entry in `extras` MUST NOT list `skills` in its `artifacts`. Agent Plugins clients load every skill in `skills/`, so such a skill would be active without its extra. Extras MAY list `agents` and `commands`.
+- `hooks` and `mcp` MUST be absent, resolve to their default (§3), or resolve to a file inside `io.aamregistry/`. They name files in the UAAPS format and never replace `hooks.json` or `mcp.json` at the root.
+- `commands`, `agents`, and `rules` MAY name any directory in the package.
+
+When both manifests exist:
 
 - `plugin.json` is authoritative for the fields it defines, and `package.agent.json` for everything else.
 - The `version` values MUST be equal when both are present.
-- The unscoped part of the UAAPS `name` MUST equal the plugin `name`, with every `.` replaced by `-`.
-- A violation is an error (`UAAPS-E-AP-CONFLICT`).
+- The unscoped part of the UAAPS `name` MUST equal the plugin `name`, with every `.` replaced by `-` and every run of `-` then reduced to one. For example, `acme.tools` becomes `acme-tools`.
 
-Without `package.agent.json`, the defaults of `componentRequirements` apply, so hooks are `required`.
+A violation of a rule in this section is an error (`UAAPS-E-AP-CONFLICT`).
+
+Without a UAAPS manifest, the defaults of `componentRequirements` apply, so hooks are `required`.
 
 #### Export
 

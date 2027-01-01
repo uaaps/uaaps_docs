@@ -59,7 +59,7 @@ Analyze the following evidence and produce a structured finding:
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | `string` | **Yes** | Identifier, `[a-z0-9-]`, max 64 chars. |
+| `name` | `string` | **Yes** | Identifier, `[a-z0-9-]`, max 64 chars. MUST NOT start or end with `-` or contain `--`. |
 | `description` | `string` | RECOMMENDED | Shown in command listings and help. |
 | `variables` | `Variable[]` | No | Template variables with optional defaults and enums. |
 

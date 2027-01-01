@@ -71,7 +71,7 @@ Provide severity ratings (Critical/High/Medium/Low) with remediation.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | `string` | **Yes** | Agent identifier. `[a-z0-9-]`, max 64 chars. |
+| `name` | `string` | **Yes** | Agent identifier. `[a-z0-9-]`, max 64 chars. MUST NOT start or end with `-` or contain `--`. |
 | `description` | `string` | **Yes** | Role summary for automatic selection. |
 | `version` | `string` | No | SemVer version of this agent definition. |
 | `system_prompt` | `string` | **Yes** | Relative path to `system-prompt.md`. |
