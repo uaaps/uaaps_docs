@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uaaps.github.io/uaaps_docs/schemas/config-security.schema.json",
+  "title": "UAAPS Client Security Configuration",
+  "description": "Schema for the value of the 'security' key in ~/.aam/config.yaml and .aam/config.yaml (§14.3, §14.5).",
+  "type": "object",
+  "properties": {
+    "require_checksum": {
+      "description": "Always enforced; cannot be disabled.",
+      "const": true
+    },
+    "require_signature": {
+      "description": "When true, every package needs a valid signature from a trusted signer.",
+      "type": "boolean",
+      "default": false
+    },
+    "on_signature_failure": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warn"
+      ],
+      "default": "error"
+    },
+    "trusted_identities": {
+      "description": "Sigstore signers and the packages each is trusted to sign.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "packages",
+          "issuer",
+          "identity"
+        ],
+        "properties": {
+          "packages": {
+            "$ref": "#/$defs/packages"
+          },
+          "issuer": {
+            "description": "OIDC issuer URL, compared exactly.",
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "identity": {
+            "description": "Email address or CI workflow URI. '*' matches any characters except '/' and '@'.",
+            "type": "string",
+            "minLength": 1
+          },
+          "source_repository": {
+            "description": "Source repository URL, compared exactly. Needed when a shared workflow signs the package.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "trusted_keys": {
+      "description": "GPG signers and the packages each is trusted to sign.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "packages",
+          "fingerprint"
+        ],
+        "properties": {
+          "packages": {
+            "$ref": "#/$defs/packages"
+          },
+          "fingerprint": {
+            "description": "Full primary key fingerprint.",
+            "type": "string",
+            "pattern": "^([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
+          }
+        }
+      }
+    },
+    "require_provenance": {
+      "type": "string",
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "on_provenance_failure": {
+      "type": "string",
+      "enum": [
+        "warn",
+        "error",
+        "ignore"
+      ],
+      "default": "warn"
+    }
+  },
+  "$defs": {
+    "packages": {
+      "description": "Exact package names or '@scope/*'.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(@[a-z0-9][a-z0-9_-]{0,63}/(\\*|[a-z0-9-]+)|[a-z0-9-]{1,64})$"
+      }
+    }
+  }
+}

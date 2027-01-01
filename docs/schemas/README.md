@@ -18,6 +18,7 @@ JSON Schema ([2020-12](https://json-schema.org/draft/2020-12/json-schema-core)) 
 | `skills/<name>/SKILL.md` *(frontmatter)* | [`skill-frontmatter.schema.json`](skill-frontmatter.schema.json) | YAML frontmatter | Skill metadata block |
 | `rules/<name>.rule.md` *(frontmatter)* | [`rule-frontmatter.schema.json`](rule-frontmatter.schema.json) | YAML frontmatter | Rule metadata block |
 | `commands/<name>.md` *(frontmatter)* | [`command-frontmatter.schema.json`](command-frontmatter.schema.json) | YAML frontmatter | Command metadata block (including parameterized templates) |
+| `config.yaml` → `security` | [`config-security.schema.json`](config-security.schema.json) | YAML | Signature and provenance policy (§14); covers only the `security` block |
 | `dist/<name>.bundle.aam` → `bundle.json` (internal) | [`bundle.schema.json`](bundle.schema.json) | JSON | Portable bundle manifest |
 
 ## Usage

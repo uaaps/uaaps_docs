@@ -112,7 +112,7 @@ Full lifecycle support. A Level 3 platform or tool can author, test, sign, publi
 |-------------|-------------|
 | All Level 2 requirements | — |
 | Package authoring | Support `aam init`, `aam validate`, `aam pkg pack`. |
-| Signing & verification | Support at least checksum + one signing method (Sigstore or GPG). Verify signatures on install. |
+| Signing & verification | Support at least checksum + one signing method (Sigstore or GPG). Verify signatures on install and enforce the signer policy (§14.3). |
 | Registry interaction | Support `aam publish`, `aam install` from HTTP and filesystem registries. |
 | Testing & evals | Support `aam test` (deterministic assert tests) and `aam eval` (LLM-judged evaluations). |
 | Governance | Support client-side policy gates (`allowed_scopes`, `require_signature`, `blocked_packages`). |

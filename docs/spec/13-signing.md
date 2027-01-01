@@ -26,23 +26,98 @@ Author                          Registry                         User
   │                               ├──────────────────────────────►│
   │                               │  2. Verify checksum           │
   │                               │  3. Verify signature          │
-  │                               │  4. Check trust policy        │
+  │                               │  4. Check signer is trusted   │
+  │                               │     for this package (§14.3)  │
 ```
 
 ### 14.3 Verification Policy
 
-Configure in global `~/.aam/config.yaml` or project `.aam/config.yaml`:
+A valid signature proves only that the holder of some identity or key signed the archive. Anyone can create one. The verification policy therefore states **which signer** the consumer expects for **which package**.
+
+Configure it in global `~/.aam/config.yaml` or project `.aam/config.yaml`:
 
 ```yaml
 security:
   require_checksum: true           # Always enforced (non-configurable)
-  require_signature: false         # Require signed packages
-  trusted_identities:              # Sigstore OIDC identities to trust
-    - "*@myorg.com"
-  trusted_keys:                    # GPG key fingerprints to trust
-    - "ABCD1234..."
-  on_signature_failure: warn       # warn | error | ignore
+  require_signature: false         # true = every package needs a trusted signer
+  on_signature_failure: error      # error (default) | warn
+  trusted_identities:              # Sigstore signers
+    - packages: ["@myorg/*"]
+      issuer: "https://token.actions.githubusercontent.com"
+      identity: "https://github.com/myorg/agents/.github/workflows/publish.yml@refs/tags/v*"
+    - packages: ["pdf-tools"]
+      issuer: "https://accounts.google.com"
+      identity: "maintainer@example.com"
+  trusted_keys:                    # GPG signers
+    - packages: ["@myorg/legacy-tools"]
+      fingerprint: "0123456789ABCDEF0123456789ABCDEF01234567"
 ```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `require_signature` | `boolean` | No | Default `false`. When `true`, every package MUST have a valid signature from a trusted signer. |
+| `on_signature_failure` | `string` | No | `error` (default) or `warn`. |
+| `trusted_identities[].packages` | `string[]` | **Yes** | Packages that this identity is trusted to sign. |
+| `trusted_identities[].issuer` | `string` | **Yes** | URL of the OIDC issuer that authenticated the signer. |
+| `trusted_identities[].identity` | `string` | **Yes** | Signer identity in the certificate: an email address or a CI workflow URI. |
+| `trusted_identities[].source_repository` | `string` | No | URL of the source repository. Needed when a shared workflow signs the package. |
+| `trusted_keys[].packages` | `string[]` | **Yes** | Packages that this key is trusted to sign. |
+| `trusted_keys[].fingerprint` | `string` | **Yes** | Full primary key fingerprint, 40 or 64 hexadecimal digits. Short key IDs MUST be rejected. |
+
+An entry that lacks a field marked **Yes** above, or that is a plain string as in UAAPS 0.9 and earlier, is a configuration error (`UAAPS-E-SIG-POLICY`). Tools MUST stop the install and MUST NOT guess the missing value.
+
+#### Package Binding
+
+- An entry in `packages` MUST be an exact package name or `@scope/*`, which matches every package in that scope. Other wildcards, including a bare `*`, are not valid.
+- A package is **bound** when at least one entry in `trusted_identities` or `trusted_keys` matches its name. When several entries match, a signature from any one of their signers is sufficient.
+- A signer MUST NOT be trusted for a package that its entry does not match.
+- A registry attestation (§14.1) identifies the registry, not the author. It MUST NOT satisfy a binding.
+
+A registry MAY also bind a package to the signers that are allowed to publish it. A registry that does so MUST reject a publish by any other signer with `SIGNATURE_INVALID` (§12.6). This check does not replace the consumer's policy, because a compromised registry can bypass it.
+
+#### Identity Matching
+
+- The certificate's issuer MUST equal `issuer` exactly. An identity without its issuer is ambiguous: different issuers can assert the same email address.
+- `identity` MUST match the whole identity in the certificate, case-sensitively. `*` matches any sequence of characters except `/` and `@`.
+- For a CI workflow, the certificate identity is the workflow file that signed. In a reusable workflow that file can belong to a different repository than the package, and other projects can call the same workflow. When the certificate names a source repository and the certificate identity does not start with that repository's URL followed by `/`, the signer matches only if `source_repository` is set.
+- When `source_repository` is set, it MUST equal the source repository in the certificate exactly. A certificate that names no source repository does not match.
+
+For Sigstore certificates, the source repository is the Source Repository URI extension (OID `1.3.6.1.4.1.57264.1.12`).
+
+#### Signature Verification
+
+On every install, including `--frozen` installs and installs from the cache, tools MUST complete these checks before they extract files to the install directory or write the lock file:
+
+1. The signature is cryptographically valid for the exact bytes of the archive.
+2. For Sigstore, the certificate chains to a trusted root, and the transparency log evidence in the bundle is valid and shows that the signature was made while the certificate was valid. For GPG, the key is not revoked and had not expired when the signature was made.
+3. `name` and `version` in the signed `package.agent.json` equal the package that was resolved. This stops a registry from serving a validly signed archive as a different package or version. An Agent Plugin (§12.2) without `package.agent.json` has no signed registry name, so this check does not apply to it.
+4. The signer is trusted for the package, as defined above.
+
+| Result | Package is not bound | Package is bound | `require_signature: true` |
+|--------|----------------------|------------------|---------------------------|
+| Check 1, 2, or 3 fails | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` |
+| Valid, but the signer is not trusted for the package | Install; report the signer as not verified | `UAAPS-E-SIG-UNTRUSTED` | `UAAPS-E-SIG-UNTRUSTED` |
+| No signature | Install; report the package as unsigned | `UAAPS-E-SIG-MISSING` | `UAAPS-E-SIG-MISSING` |
+| Valid, and the signer is trusted | — | Install | Install |
+
+- A missing signature on a bound package is a failure. Otherwise an attacker could avoid the check by removing the signature.
+- When a tool cannot obtain or verify a signature, for example because of a network error, it MUST report `UAAPS-E-SIG-INVALID`. It MUST NOT treat the package as unsigned.
+- This version defines no signature location for `file` and `bundle` sources (§13.3). Tools MUST report such a package as unsigned. A binding alone does not make it fail; `require_signature: true` does.
+
+#### Failure Handling
+
+- By default, each `UAAPS-E-SIG-*` code above stops the install. A failed install MUST NOT change the lock file or the install directory.
+- With `on_signature_failure: warn`, tools MUST print the code, the package, and the reason, and MUST NOT report the package as verified. `warn` MUST NOT apply when `require_signature` is `true` here or in `governance.install_policy` (§15.1), or to `UAAPS-E-SIG-POLICY`.
+- The value `ignore` is no longer valid. Tools MUST treat it as `UAAPS-E-SIG-POLICY`.
+- The error for an untrusted signer MUST show the signer that was found and the signers that were expected.
+
+#### Combining Global and Project Configuration
+
+A project configuration can come from a cloned repository, so it MUST NOT weaken the user's policy:
+
+- `require_signature` is `true` when either file sets it to `true`.
+- `warn` takes effect only when the global configuration sets it and the project configuration does not set `error`.
+- When the global configuration binds a package, tools MUST ignore the project's entries for that package.
 
 ### 14.4 Lock File Integrity
 
@@ -146,5 +221,7 @@ security:
   require_provenance: L1            # L0 | L1 | L2 | L3
   on_provenance_failure: warn       # warn | error | ignore
 ```
+
+`on_provenance_failure` applies only to provenance. It MUST NOT change the result of signature verification (§14.3).
 
 Consumers MUST ignore unrecognized fields in the provenance attestation to support forward-compatible predicate evolution.

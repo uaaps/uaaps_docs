@@ -31,13 +31,14 @@
 | Workspace config | `workspace.agent.json` `packages` globs MUST resolve to directories containing `package.agent.json` |
 | Forward-compatibility | Tools MUST NOT reject manifests containing unrecognized fields (see §1 Forward-Compatibility Parsing Rules) |
 | Permission grants | `permissionGrants` keys MUST reference packages listed in `dependencies` |
+| Signature policy | Each `trusted_identities` entry MUST have `packages`, `issuer`, and `identity`; each `trusted_keys` entry MUST have `packages` and `fingerprint` (§14.3) |
 | Provenance level | `require_provenance` in config MUST be one of: `L0`, `L1`, `L2`, `L3` |
 | Deprecated field | When `deprecated` is present, `deprecated.message` is REQUIRED |
 | Conformance claim | Platforms claiming a conformance level MUST implement ALL requirements of that level |
 
 ### Diagnostic Codes
 
-Tools MUST use these codes for the conditions below.
+Tools MUST use these codes for the conditions below. With `on_signature_failure: warn`, the `UAAPS-E-SIG-*` codes other than `UAAPS-E-SIG-POLICY` are warnings, within the limits of §14.3.
 
 | Code | Severity | Condition |
 |------|----------|-----------|
@@ -49,6 +50,10 @@ Tools MUST use these codes for the conditions below.
 | `UAAPS-E-SKILL-COMPAT-MAP` | warning in 0.9, then error | `compatibility` in `SKILL.md` is not a string (§13.8). |
 | `UAAPS-E-DEP-SOURCE-UNRESOLVED` | error | The source of a dependency cannot be determined: an unknown registry id, or no scope mapping and no default registry. |
 | `UAAPS-E-DEP-SOURCE-MISMATCH` | error | With `--frozen`, the locked `source.registry` differs from the source that the manifest and the configuration determine. |
+| `UAAPS-E-SIG-INVALID` | error | A package signature is invalid or cannot be verified, or the signed name or version differs from the resolved package (§14.3). |
+| `UAAPS-E-SIG-UNTRUSTED` | error | The signature is valid, but the policy does not trust its signer for this package (§14.3). |
+| `UAAPS-E-SIG-MISSING` | error | A package has no signature, and the policy binds it to a signer or requires a signature (§14.3). |
+| `UAAPS-E-SIG-POLICY` | error | The signature verification policy in the configuration is not valid (§14.3). |
 | `UAAPS-E-AP-INVALID` | error | `plugin.json` violates Agent Plugins in a way that Agent Plugins defines as fatal. |
 | `UAAPS-E-AP-CONFLICT` | error | `plugin.json` and `package.agent.json`, or `mcp.json` and `mcp/servers.json`, contradict each other (§9, §10). |
 | `UAAPS-W-AP-UNKNOWN-FIELD` | warning | `plugin.json` contains an unknown top-level field. |

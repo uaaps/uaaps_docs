@@ -10,7 +10,7 @@ Configured in `config.yaml`, enforced by the CLI **before** any install or publi
 governance:
   install_policy:
     allowed_scopes: ["@myorg", "@trusted-vendor"] # only allow these scopes
-    require_signature: true                        # block unsigned packages
+    require_signature: true                        # every package needs a trusted signer
     require_tag: "stable"                          # only install tagged versions
     blocked_packages: ["@sketchy/*"]               # glob-matched block list
   publish_policy:
@@ -20,7 +20,7 @@ governance:
 | Gate | Trigger | Effect |
 |------|---------|--------|
 | `allowed_scopes` | `aam install` | Block packages outside listed scopes |
-| `require_signature` | `aam install` | Block unsigned packages |
+| `require_signature` | `aam install` | Block packages without a valid signature from a trusted signer. Same effect as `security.require_signature` (§14.3); either one is sufficient. |
 | `require_tag` | `aam install` | Only allow versions with a specific tag |
 | `blocked_packages` | `aam install` | Block specific packages (glob patterns) |
 | `require_signature` | `aam pkg publish` | Require signing before publish |

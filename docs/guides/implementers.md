@@ -55,7 +55,7 @@ Implement this first. It enables your platform to consume skills from any UAAPS 
 |------|--------------|
 | 15 | Support `aam init` to scaffold a new package, `aam validate` to check conformance. |
 | 16 | Support `aam pkg pack` to create `.aam` archives. |
-| 17 | Support at least checksum + one signing method (Sigstore recommended). |
+| 17 | Support at least checksum + one signing method (Sigstore recommended). On install, check that the signer is trusted for the package (§14.3). |
 | 18 | Support `aam publish` to HTTP and filesystem registries. |
 | 19 | Support `aam test` (deterministic assert tests) and `aam eval` (LLM-judged evaluations). |
 | 20 | Support client-side policy gates from `config.yaml`. |
