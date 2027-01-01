@@ -56,7 +56,7 @@ security:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `require_signature` | `boolean` | No | Default `false`. When `true`, every package MUST have a valid signature from a trusted signer. |
-| `on_signature_failure` | `string` | No | `error` (default) or `warn`. |
+| `on_signature_failure` | `string` | No | `error` (default) or `warn`. This enumeration is **closed** (§1). |
 | `trusted_identities[].packages` | `string[]` | **Yes** | Packages that this identity is trusted to sign. |
 | `trusted_identities[].issuer` | `string` | **Yes** | URL of the OIDC issuer that authenticated the signer. |
 | `trusted_identities[].identity` | `string` | **Yes** | Signer identity in the certificate: an email address or a CI workflow URI. |
@@ -65,6 +65,8 @@ security:
 | `trusted_keys[].fingerprint` | `string` | **Yes** | Full primary key fingerprint, 40 or 64 hexadecimal digits. Short key IDs MUST be rejected. |
 
 An entry that lacks a field marked **Yes** above, or that is a plain string as in UAAPS 0.9 and earlier, is a configuration error (`UAAPS-E-SIG-POLICY`). Tools MUST stop the install and MUST NOT guess the missing value.
+
+Unknown fields in `security`, other than `x-*`, and in its entries are also `UAAPS-E-SIG-POLICY`. A misspelled field could otherwise turn off a check without notice. The forward-compatibility rules in §1 apply to packages, not to this policy.
 
 #### Package Binding
 
@@ -77,32 +79,47 @@ A registry MAY also bind a package to the signers that are allowed to publish it
 
 #### Identity Matching
 
-- The certificate's issuer MUST equal `issuer` exactly. An identity without its issuer is ambiguous: different issuers can assert the same email address.
+- The OIDC issuer recorded in the certificate MUST equal `issuer` exactly. This is not the X.509 Issuer field, which names the certificate authority. An identity without its issuer is ambiguous: different issuers can assert the same email address.
 - `identity` MUST match the whole identity in the certificate, case-sensitively. `*` matches any sequence of characters except `/` and `@`.
-- For a CI workflow, the certificate identity is the workflow file that signed. In a reusable workflow that file can belong to a different repository than the package, and other projects can call the same workflow. When the certificate names a source repository and the certificate identity does not start with that repository's URL followed by `/`, the signer matches only if `source_repository` is set.
+- When the certificate identity is a CI workflow URI, the certificate MUST name a source repository. Otherwise the signer does not match.
+- The workflow URI is the workflow file that signed. A reusable workflow can belong to a different repository than the package, and other projects can call the same workflow. When the certificate identity does not start with the URL of the source repository followed by `/`, the signer matches only if `source_repository` is set.
 - When `source_repository` is set, it MUST equal the source repository in the certificate exactly. A certificate that names no source repository does not match.
 
-For Sigstore certificates, the source repository is the Source Repository URI extension (OID `1.3.6.1.4.1.57264.1.12`).
+| Value in a Sigstore certificate | Location |
+|---------------------------------|----------|
+| OIDC issuer | Issuer (V2) extension, OID `1.3.6.1.4.1.57264.1.8` |
+| Identity | Subject Alternative Name |
+| Source repository | Source Repository URI extension, OID `1.3.6.1.4.1.57264.1.12` |
 
 #### Signature Verification
 
 On every install, including `--frozen` installs and installs from the cache, tools MUST complete these checks before they extract files to the install directory or write the lock file:
 
 1. The signature is cryptographically valid for the exact bytes of the archive.
-2. For Sigstore, the certificate chains to a trusted root, and the transparency log evidence in the bundle is valid and shows that the signature was made while the certificate was valid. For GPG, the key is not revoked and had not expired when the signature was made.
+2. For Sigstore, the certificate chains to a trusted root, and the transparency log evidence in the bundle is valid and shows that the signature was made while the certificate was valid. For GPG, the key is neither revoked nor expired at the time of the check. The signer sets the time in a GPG signature, so that time is not evidence that the key was valid.
 3. The name and version in the signed archive match the package that was resolved (see Signed Name and Version below). This stops a registry from serving a validly signed archive as a different package or version.
 4. The signer is trusted for the package, as defined above.
 
 | Result | Package is not bound | Package is bound | `require_signature: true` |
 |--------|----------------------|------------------|---------------------------|
-| Check 1, 2, or 3 fails | `UAAPS-E-SIG-INVALID`, except for a chosen Agent Plugin name (see below) | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` |
+| Check 1, 2, or 3 fails | `UAAPS-E-SIG-INVALID`, except for an unverified Agent Plugin name or version (see below) | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` |
 | Valid, but the signer is not trusted for the package | Install; report the signer as not verified | `UAAPS-E-SIG-UNTRUSTED` | `UAAPS-E-SIG-UNTRUSTED` |
 | No signature | Install; report the package as unsigned | `UAAPS-E-SIG-MISSING` | `UAAPS-E-SIG-MISSING` |
 | Valid, and the signer is trusted | — | Install | Install |
 
 - A missing signature on a bound package is a failure. Otherwise an attacker could avoid the check by removing the signature.
 - When a tool cannot obtain or verify a signature, for example because of a network error, it MUST report `UAAPS-E-SIG-INVALID`. It MUST NOT treat the package as unsigned.
-- This version defines no signature location for `file` and `bundle` sources (§13.3). Tools MUST report such a package as unsigned. A binding alone does not make it fail; `require_signature: true` does.
+
+#### Signature Location
+
+| Source | Location | Unsigned when |
+|--------|----------|---------------|
+| HTTP registry | `GET /packages/:name/:version/signature` (§12.6) | The response is `404` with the code `SIGNATURE_NOT_FOUND`. Any other error is a failure to obtain the signature. |
+| Filesystem registry, `file`, `bundle` | Next to the archive: `<archive>.sigstore.json` for a Sigstore bundle, `<archive>.asc` for a detached, ASCII-armored GPG signature | Neither file exists. |
+
+- When both files exist, one signature that passes all checks is sufficient.
+- The signature of a `bundle` source (§12.4) covers the bundle archive. Check 3 then uses `package` and `package_version` in `bundle.json`.
+- A local directory has no archive to sign. Tools MUST report a package installed from one as unsigned. A binding does not make it fail; `require_signature: true` does.
 
 #### Signed Name and Version
 
@@ -115,9 +132,9 @@ The registry name of an Agent Plugin is assigned at import (§12.2) and can diff
 | The signed name is scoped | It MUST equal the full resolved name. |
 | The signed name is unscoped | It MUST equal the part of the resolved name after `/`, or the whole name when that is unscoped. |
 | The signed files state a valid SemVer version | It MUST equal the resolved version. |
-| The signed files state no valid SemVer version | Tools MUST report the version as not verified. This alone is not a failure. |
+| The signed files state no valid SemVer version | The version is not verified. |
 
-When the publisher chose a registry name that does not match the signed name, the signature does not cover the registry name. Check 3 then fails with `UAAPS-E-SIG-INVALID` if the package is bound or a signature is required. Otherwise tools MUST install the package and report its name as not verified.
+The registry name can be one that the publisher chose and that does not match the signed name, and a plugin can omit its version. The signature then does not cover the registry name or version, and a registry could serve another or an older plugin of the same signer. Check 3 therefore fails with `UAAPS-E-SIG-INVALID` if the package is bound or a signature is required. Otherwise tools MUST install the package and report the name or version as not verified. A signed version that differs from the resolved one always fails.
 
 #### Failure Handling
 
@@ -134,6 +151,7 @@ A project configuration can come from a cloned repository, so it MUST NOT weaken
 - `require_signature` is `true` when either file sets it to `true`.
 - `warn` takes effect only when the global configuration sets it and the project configuration does not set `error`.
 - When the global configuration binds a package, tools MUST ignore the project's entries for that package.
+- When the global configuration sets `require_signature: true`, in `security` or in `governance.install_policy`, tools MUST ignore all signer entries of the project. Otherwise a project could approve its own signers.
 
 ### 14.4 Lock File Integrity
 

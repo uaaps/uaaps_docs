@@ -250,6 +250,7 @@ A local filesystem registry is a **directory tree** on disk following a defined 
 │   │   └── versions/
 │   │       ├── 1.0.0.aam
 │   │       ├── 1.0.0.aam.sha256        # Detached SHA-256 checksum
+│   │       ├── 1.0.0.aam.sigstore.json # Signature, when signed (§14.3)
 │   │       ├── 1.1.0.aam
 │   │       └── 1.1.0.aam.sha256
 │   └── myorg--code-review/             # Scoped package (@myorg/code-review)
@@ -316,6 +317,7 @@ Registry-wide dist-tag snapshot for fast tag resolution without reading every `m
 |------|-------------|
 | Package directory name MUST use the `scope--name` mapping (§12.2) | MUST |
 | Every `.aam` file MUST have a sibling `.aam.sha256` file | MUST |
+| The signature of a signed `.aam` file MUST be a sibling `.aam.sigstore.json` or `.aam.asc` file (§14.3) | MUST |
 | `index.json` MUST be regenerated atomically after each mutation | MUST |
 | Symlinks outside the registry root are forbidden | MUST NOT |
 | The registry root MAY be read-only (install-only mirror) | MAY |
@@ -437,6 +439,7 @@ Registries MUST use the following machine-readable error codes in the `error.cod
 | `VERSION_NOT_FOUND` | `404` | Specific version does not exist |
 | `VERSION_CONFLICT` | `409` | Version already published |
 | `MANIFEST_INVALID` | `422` | Manifest failed schema validation |
+| `SIGNATURE_NOT_FOUND` | `404` | The version exists and has no signature |
 | `SIGNATURE_INVALID` | `400` | Package signature verification failed |
 | `SIGNER_NOT_ALLOWED` | `403` | The signature is valid, but the registry does not allow this signer to publish the package (§14.3) |
 | `TAG_NOT_FOUND` | `404` | Dist-tag does not exist |

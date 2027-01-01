@@ -52,7 +52,8 @@
             "type": "string",
             "format": "uri"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "trusted_keys": {
@@ -73,7 +74,8 @@
             "type": "string",
             "pattern": "^([0-9A-Fa-f]{40}|[0-9A-Fa-f]{64})$"
           }
-        }
+        },
+        "additionalProperties": false
       }
     },
     "require_provenance": {
@@ -105,5 +107,9 @@
         "pattern": "^(@[a-z0-9][a-z0-9_-]{0,63}/)?(?=[a-z0-9-]{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$|^@[a-z0-9][a-z0-9_-]{0,63}/\\*$"
       }
     }
-  }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false
 }

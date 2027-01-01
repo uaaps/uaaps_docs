@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - §14.3 Signing: a trusted signer is bound to the packages it is allowed to sign; rules for identity matching, signature verification, and combining global and project configuration
 - §16 Validation: diagnostic codes `UAAPS-E-SIG-INVALID`, `UAAPS-E-SIG-UNTRUSTED`, `UAAPS-E-SIG-MISSING`, and `UAAPS-E-SIG-POLICY`
-- §12.6 Packaging: registry error code `SIGNER_NOT_ALLOWED`
+- §12.5, §14.3: location of signatures in a filesystem registry and next to a local archive
+- §12.6 Packaging: registry error codes `SIGNER_NOT_ALLOWED` and `SIGNATURE_NOT_FOUND`
 - Schema `config-security.schema.json` for the `security` block of `config.yaml`
 
 ### Changed
