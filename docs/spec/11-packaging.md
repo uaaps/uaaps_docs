@@ -437,7 +437,8 @@ Registries MUST use the following machine-readable error codes in the `error.cod
 | `VERSION_NOT_FOUND` | `404` | Specific version does not exist |
 | `VERSION_CONFLICT` | `409` | Version already published |
 | `MANIFEST_INVALID` | `422` | Manifest failed schema validation |
-| `SIGNATURE_INVALID` | `403` | Package signature verification failed |
+| `SIGNATURE_INVALID` | `400` | Package signature verification failed |
+| `SIGNER_NOT_ALLOWED` | `403` | The signature is valid, but the registry does not allow this signer to publish the package (§14.3) |
 | `TAG_NOT_FOUND` | `404` | Dist-tag does not exist |
 | `UNAUTHORIZED` | `401` | Authentication required |
 | `FORBIDDEN` | `403` | Insufficient permissions |

@@ -73,7 +73,7 @@ An entry that lacks a field marked **Yes** above, or that is a plain string as i
 - A signer MUST NOT be trusted for a package that its entry does not match.
 - A registry attestation (§14.1) identifies the registry, not the author. It MUST NOT satisfy a binding.
 
-A registry MAY also bind a package to the signers that are allowed to publish it. A registry that does so MUST reject a publish by any other signer with `SIGNATURE_INVALID` (§12.6). This check does not replace the consumer's policy, because a compromised registry can bypass it.
+A registry MAY also bind a package to the signers that are allowed to publish it. A registry that does so MUST reject a publish by any other signer with `SIGNER_NOT_ALLOWED` (§12.6). This check does not replace the consumer's policy, because a compromised registry can bypass it.
 
 #### Identity Matching
 
@@ -90,12 +90,12 @@ On every install, including `--frozen` installs and installs from the cache, too
 
 1. The signature is cryptographically valid for the exact bytes of the archive.
 2. For Sigstore, the certificate chains to a trusted root, and the transparency log evidence in the bundle is valid and shows that the signature was made while the certificate was valid. For GPG, the key is not revoked and had not expired when the signature was made.
-3. `name` and `version` in the signed `package.agent.json` equal the package that was resolved. This stops a registry from serving a validly signed archive as a different package or version. An Agent Plugin (§12.2) without `package.agent.json` has no signed registry name, so this check does not apply to it.
+3. The name and version in the signed archive match the package that was resolved (see Signed Name and Version below). This stops a registry from serving a validly signed archive as a different package or version.
 4. The signer is trusted for the package, as defined above.
 
 | Result | Package is not bound | Package is bound | `require_signature: true` |
 |--------|----------------------|------------------|---------------------------|
-| Check 1, 2, or 3 fails | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` |
+| Check 1, 2, or 3 fails | `UAAPS-E-SIG-INVALID`, except for a chosen Agent Plugin name (see below) | `UAAPS-E-SIG-INVALID` | `UAAPS-E-SIG-INVALID` |
 | Valid, but the signer is not trusted for the package | Install; report the signer as not verified | `UAAPS-E-SIG-UNTRUSTED` | `UAAPS-E-SIG-UNTRUSTED` |
 | No signature | Install; report the package as unsigned | `UAAPS-E-SIG-MISSING` | `UAAPS-E-SIG-MISSING` |
 | Valid, and the signer is trusted | — | Install | Install |
@@ -104,10 +104,26 @@ On every install, including `--frozen` installs and installs from the cache, too
 - When a tool cannot obtain or verify a signature, for example because of a network error, it MUST report `UAAPS-E-SIG-INVALID`. It MUST NOT treat the package as unsigned.
 - This version defines no signature location for `file` and `bundle` sources (§13.3). Tools MUST report such a package as unsigned. A binding alone does not make it fail; `require_signature: true` does.
 
+#### Signed Name and Version
+
+For a package that is not an Agent Plugin, `name` and `version` in the signed UAAPS manifest MUST equal the resolved package.
+
+The registry name of an Agent Plugin is assigned at import (§12.2) and can differ from the name in the signed files. The signed name is the `name` in the UAAPS manifest. Without a UAAPS manifest, it is the `name` in `plugin.json`, converted to a package name as defined in §10.
+
+| Agent Plugin | Check |
+|--------------|-------|
+| The signed name is scoped | It MUST equal the full resolved name. |
+| The signed name is unscoped | It MUST equal the part of the resolved name after `/`, or the whole name when that is unscoped. |
+| The signed files state a valid SemVer version | It MUST equal the resolved version. |
+| The signed files state no valid SemVer version | Tools MUST report the version as not verified. This alone is not a failure. |
+
+When the publisher chose a registry name that does not match the signed name, the signature does not cover the registry name. Check 3 then fails with `UAAPS-E-SIG-INVALID` if the package is bound or a signature is required. Otherwise tools MUST install the package and report its name as not verified.
+
 #### Failure Handling
 
 - By default, each `UAAPS-E-SIG-*` code above stops the install. A failed install MUST NOT change the lock file or the install directory.
 - With `on_signature_failure: warn`, tools MUST print the code, the package, and the reason, and MUST NOT report the package as verified. `warn` MUST NOT apply when `require_signature` is `true` here or in `governance.install_policy` (§15.1), or to `UAAPS-E-SIG-POLICY`.
+- A tool that saves configuration MUST NOT add `on_signature_failure: warn` unless the user chose it.
 - The value `ignore` is no longer valid. Tools MUST treat it as `UAAPS-E-SIG-POLICY`.
 - The error for an untrusted signer MUST show the signer that was found and the signers that were expected.
 

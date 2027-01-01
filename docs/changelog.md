@@ -11,11 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - §14.3 Signing: a trusted signer is bound to the packages it is allowed to sign; rules for identity matching, signature verification, and combining global and project configuration
 - §16 Validation: diagnostic codes `UAAPS-E-SIG-INVALID`, `UAAPS-E-SIG-UNTRUSTED`, `UAAPS-E-SIG-MISSING`, and `UAAPS-E-SIG-POLICY`
+- §12.6 Packaging: registry error code `SIGNER_NOT_ALLOWED`
 - Schema `config-security.schema.json` for the `security` block of `config.yaml`
 
 ### Changed
 - **Breaking:** §14.3 `trusted_identities` and `trusted_keys` entries are objects; an identity requires its OIDC `issuer`
 - **Breaking:** §14.3 `on_signature_failure` defaults to `error` instead of `warn`
+- **Breaking:** §12.6 `SIGNATURE_INVALID` uses HTTP status `400` instead of `403`
 
 ### Removed
 - **Breaking:** §14.3 the value `ignore` of `on_signature_failure`
